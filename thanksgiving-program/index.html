@@ -151,7 +151,10 @@ body:is(.theme-garden,.theme-plum) .cover .pre{letter-spacing:5px;font-weight:60
 .orow .lbl{font-weight:700;white-space:nowrap;color:var(--deep)}
 .orow .det{font-style:italic;white-space:nowrap}
 .orow .by{text-align:right}
-.chor-list{text-align:center;font-style:italic;margin:0 0 6px;line-height:1.5}
+.page h2.sub{font-size:19pt;margin:20px 0 2px}
+.gs-intro{font-style:italic;margin:0 0 8px;font-size:13pt}
+.chor-list{text-align:center;font-style:italic;margin:10px 0 0;line-height:1.5;font-size:13pt}
+.chor-list b{display:block;font-style:normal;color:var(--accent);font-size:9.5pt;text-transform:uppercase;letter-spacing:1.5px}
 .chor-list i{color:var(--accent);font-style:normal;padding:0 7px;font-size:.7em}
 .bearers{display:flex;flex-wrap:wrap;justify-content:space-evenly;gap:10px 30px;margin-top:22px;font-size:13.5pt;white-space:nowrap}
 .bearers .fam-group{margin:0}
@@ -426,10 +429,10 @@ const SECTIONS = [
     ["church","Church name"],["churchAddress","Church address / district, parish"],
     ["officiating","Officiating Minister"],["moderator","Moderator / Presiding"],
     ["funeralHome","Funeral home"],
-    ["interment","Burial place (shown on the Graveside page)","cemetery or family plot"],["intermentAddress","Burial location"]
+    ["interment","Burial place (shown with the graveside order)","cemetery or family plot"],["intermentAddress","Burial location"]
   ]},
   {title:"Order of Service", page:"one page", list:"order"},
-  {title:"Graveside / Committal", page:"Graveside page", fields:[["graveIntro","Note above graveside order","",true]], list:"graveside"},
+  {title:"Graveside / Committal", page:"Under the Order of Service", fields:[["graveIntro","Note above graveside order","",true]], list:"graveside"},
   {title:"Life Sketch (Obituary)", page:"Life Sketch", fields:[
     ["sketchTitle","Page heading","e.g. Life Sketch, Obituary, Reflections"],
     ["lifeSketch","Her story","Leave a blank line between paragraphs. Where she was born (district and parish), her parents, school, church, work, marriage, children, migration, what she was known for.",true,"tall"],
@@ -441,8 +444,8 @@ const SECTIONS = [
   {title:"Written Tributes", page:"share a page", fields:[["tributesTitle","Heading above the tributes"]], list:"tributes"},
   {title:"Songs & Poem", page:"Song words print at the back", list:"hymns",
    after:[["poemTitle","Poem or quotes title","optional, printed on the Family page"],["poemText","Poem or quotes text","Use an original family poem or one you have permission to print",true],["poemBy","Written by","optional"]]},
-  {title:"Graveside Choruses", page:"Titles on Graveside page, words at the back", list:"choruses"},
-  {title:"Pallbearers & Helpers", page:"Graveside page", fields:[
+  {title:"Graveside Choruses", page:"Titles under the graveside order, words at the back", list:"choruses"},
+  {title:"Pallbearers & Helpers", page:"Family page", fields:[
     ["pallbearers","Pallbearers (church to hearse)","one name per line, e.g. Christopher Ellis (Son)",true],
     ["pallbearers2","Pallbearers (hearse to graveside)","optional, one name per line",true],
     ["flowerBearers","Flower bearers","one name per line",true],
@@ -476,6 +479,8 @@ const paras = (txt,label,cls="") => {
 };
 const lines = t => (t||"").split("\n").map(s=>s.trim()).filter(Boolean);
 const imgOr = (v,cls,label) => src(v) ? `<div class="${cls} frame"><img src="${src(v)}" style="${adjStyle(v)}" alt=""></div>` : `<div class="${cls} photo-empty">[${esc(label)}]</div>`;
+// A cut-out photo on a plain black background is shown with the background cleared, so it blends into the page.
+const imgCut = (v,cls,label) => src(v) ? `<div class="${cls} frame"><img src="${cutout(src(v))}" style="${adjStyle(v)}" alt=""></div>` : imgOr(v,cls,label);
 const firstName = () => (data.fullName||"").replace(/^(Mrs\.?|Miss|Ms\.?|Mother|Sister|Deaconess)\s+/i,"").split(" ")[0];
 
 /* ======================= Storage (IndexedDB, with fallback) ======================= */
@@ -1108,7 +1113,7 @@ function renderPreview(){
   // Cover
   P.push(page("Front cover",`<div class="cover">
     <div class="pre ol">${ph(d.coverTitle,"Cover heading")}</div>
-    ${imgOr(d.coverPhoto,"photo","Cover photo")}
+    ${imgCut(d.coverPhoto,"photo","Cover photo")}
     ${coverName(d.fullName)}
     ${d.nickname?`<div class="nick ol">Affectionately known as "${esc(d.nickname)}"</div>`:`<div class="nick"><span class="ph">[Affectionately known as, optional]</span></div>`}
     <div class="dates"><div><b>${esc(d.birthLabel||"Sunrise")}</b>${ph(d.birthDate,"Date of birth")}</div><div><b>${esc(d.deathLabel||"Sunset")}</b>${ph(d.deathDate,"Date of passing")}</div></div>
@@ -1116,13 +1121,18 @@ function renderPreview(){
     <div class="svc"><div class="ol">${ph(d.serviceDate,"Date")} at ${ph(d.serviceTime,"Time")}</div>
       <div class="ol"><b>${ph(d.church,"Church name")}</b></div><div class="ol">${ph(d.churchAddress,"Church address")}</div>${d.viewing?`<div class="ol"><i>${esc(d.viewing)}</i></div>`:""}</div>
   </div>`,"cover-page"));
-  // Order of service: a clean list on one page (song words are on the song pages at the back)
+  // Order of service and the graveside order: clean lists on one page (song words are on the song pages at the back)
+  const chor=(d.choruses||[]).filter(c=>(c.t||"").trim());
   P.push(page("Order of Service",`<h2 class="ol">Order of Service</h2><div class="flourish">&#10022; &#10022; &#10022;</div>
     <div class="officiants">
       <div><b>Officiating Minister</b>${ph(d.officiating,"Name")}</div>
       <div><b>Moderator</b>${ph(d.moderator,"Name")}</div>
     </div>
-    <div class="oos">${orderRows(d.order)}</div>`));
+    <div class="oos">${orderRows(d.order)}</div>
+    <h2 class="sub ol">At the Graveside</h2>
+    <p class="center gs-intro">${esc(d.graveIntro)} <b>${ph(d.interment,"Cemetery")}</b>, ${ph(d.intermentAddress,"Location")}</p>
+    <div class="oos">${orderRows(d.graveside)}</div>
+    ${chor.length?`<p class="chor-list"><b>Choruses</b>${chor.map(c=>`<span class="nb">${esc(c.t.trim())}</span>`).join(" <i>&#10022;</i> ")}</p>`:""}`));
   // Life sketch: flows onto a second page only if it has to
   const ln = `${ph(d.birthDate,"Sunrise")} &nbsp;&#10022;&nbsp; ${ph(d.deathDate,"Sunset")}`;
   P.push(flowPage("Life Sketch",`<h2 class="ol">${ph(d.sketchTitle,"Life Sketch")}</h2>
@@ -1136,7 +1146,13 @@ function renderPreview(){
   P.push(page("Family",`<h2 class="ol">Treasured Memories</h2><div class="flourish">&#10022; &#10022; &#10022;</div>
     <p class="center" style="font-style:italic;margin-top:0">${ph(d.familyIntro,"Opening line")}</p>
     <div class="two-col">${fam}</div>
-    ${d.predeceased?`<h3>Predeceased by</h3><p class="center" style="margin:0">${esc(d.predeceased).replace(/\n/g,"<br>")}</p>`:""}${poem}`));
+    ${d.predeceased?`<h3>Predeceased by</h3><p class="center" style="margin:0">${esc(d.predeceased).replace(/\n/g,"<br>")}</p>`:""}
+    <div class="bearers">
+      <div class="fam-group"><b>Pallbearers${d.pallbearers2?" (Church to Hearse)":""}</b>${nameList(d.pallbearers,"Names")}</div>
+      ${d.pallbearers2?`<div class="fam-group"><b>Pallbearers (Hearse to Graveside)</b>${nameList(d.pallbearers2,"Names")}</div>`:""}
+      <div class="fam-group"><b>Flower Bearers</b>${nameList(d.flowerBearers,"Names")}</div>
+      <div class="fam-group"><b>Ushers</b>${nameList(d.ushers,"Names")}</div>
+    </div>${poem}`));
   // Written tributes share a page, each under its own title
   if((d.tributes||[]).length){
     const tb=[];
@@ -1153,18 +1169,6 @@ function renderPreview(){
     P.push(page("Photo Gallery",`<h2 class="ol">${ph(d.galleryTitle,"Gallery heading")}</h2><div class="flourish">&#10022; &#10022; &#10022;</div>
       <div class="polas st-${pstyle}" style="--pw:${lay.pw.toFixed(3)}in;--pg:${(POLA_GAP+POLA_STYLE[pstyle].above-(pstyle==="line"?.28:0)).toFixed(2)}in;--ph:${lay.pages.length>1?POLA_H-.4:0}in">${rows.map((cnt,rn)=>polaRow(g.slice(gi,gi+=cnt),gi-cnt,lay.pw,pstyle,rn)).join("")}</div>`));
   });
-  // Graveside & bearers
-  const chor=(d.choruses||[]).filter(c=>(c.t||"").trim());
-  P.push(page("Graveside",`<h2 class="ol">At the Graveside</h2><div class="flourish">&#10022; &#10022; &#10022;</div>
-    <p class="center" style="font-style:italic;margin-top:0">${esc(d.graveIntro)}<br><b>${ph(d.interment,"Cemetery")}</b>, ${ph(d.intermentAddress,"Location")}</p>
-    <div class="oos">${orderRows(d.graveside)}</div>
-    ${chor.length?`<h3>Choruses</h3><p class="chor-list">${chor.map(c=>`<span class="nb">${esc(c.t.trim())}</span>`).join(" <i>&#10022;</i> ")}</p>`:""}
-    <div class="bearers">
-      <div class="fam-group"><b>Pallbearers${d.pallbearers2?" (Church to Hearse)":""}</b>${nameList(d.pallbearers,"Names")}</div>
-      ${d.pallbearers2?`<div class="fam-group"><b>Pallbearers (Hearse to Graveside)</b>${nameList(d.pallbearers2,"Names")}</div>`:""}
-      <div class="fam-group"><b>Flower Bearers</b>${nameList(d.flowerBearers,"Names")}</div>
-      <div class="fam-group"><b>Ushers</b>${nameList(d.ushers,"Names")}</div>
-    </div>`));
   // Song words, at the back: songs typed under Order of Service / Graveside lines, the Songs list, then choruses
   const sb=[];
   const withWords=list=>(list||[]).filter(it=>it.w&&it.w.trim()).forEach(it=>sb.push(...songBlocks(it.det||it.lbl,it.det?it.lbl:"",it.w)));
@@ -1175,12 +1179,11 @@ function renderPreview(){
   if(sb.length) P.push(flowPage("Songs",`<h2 class="ol">Songs of Comfort</h2><div class="flourish">&#10022; &#10022; &#10022;</div>`,sb,2,"songs"));
   // Back cover
   const ack=(d.ackText||"").replace("[Name]", d.fullName||"[Name]");
-  const bsrc=src(d.backPhoto);
   P.push(page("Back cover",`<div class="back">
     <h2 class="ol">Acknowledgement</h2><div class="flourish">&#10022; &#10022; &#10022;</div>
     <div class="ack">${paras(ack,"Thank-you message")}<p style="font-style:italic">${ph(d.ackFrom,"Signed")}</p></div>
     ${d.repast?`<div class="boxed"><b style="color:var(--accent);letter-spacing:1.5px;text-transform:uppercase;font-size:11pt">Repast</b><br>${esc(d.repast).replace(/\n/g,"<br>")}</div>`:`<div class="boxed"><span class="ph">[Repast details, optional]</span></div>`}
-    ${bsrc?`<div class="bphoto frame"><img src="${cutout(bsrc)}" style="${adjStyle(d.backPhoto)}" alt=""></div>`:imgOr(d.backPhoto,"bphoto","Back photo")}
+    ${imgCut(d.backPhoto,"bphoto","Back photo")}
     <div class="verse" style="font-style:italic;max-width:6in">${verseHTML(d.backVerse,"Closing verse")}</div>
     <div class="script" style="font-size:30pt;color:var(--accent);margin-top:8px">Forever in our hearts</div>
     <div class="credit">${d.funeralHome?`Arrangements by ${esc(d.funeralHome)}`:`<span class="ph">[Funeral home]</span>`}</div>
@@ -1199,14 +1202,14 @@ const FLOW_MIN=.75, PAGE_MIN=.6;
 const fitBox=pg=>pg.querySelector(":scope>.fit");
 const inchBottom=(pg,el)=>{const a=pg.getBoundingClientRect(),b=el.getBoundingClientRect();return (b.bottom-a.top)/a.width*8.5};
 function fitLines(){
-  document.querySelectorAll("#pages .oos").forEach(o=>{
-    o.style.fontSize="";o.style.removeProperty("--lw");
-    let w=0;o.querySelectorAll(".lbl").forEach(l=>w=Math.max(w,l.scrollWidth));if(w)o.style.setProperty("--lw",(w+2)+"px");
-    let size=parseFloat(getComputedStyle(o).fontSize),n=0;const rows=[...o.querySelectorAll(".orow")];
-    while(n++<30&&rows.some(r=>r.scrollWidth>r.clientWidth+1)){
-      size*=.96;o.style.fontSize=size+"px";o.style.removeProperty("--lw");
-      w=0;o.querySelectorAll(".lbl").forEach(l=>w=Math.max(w,l.scrollWidth));o.style.setProperty("--lw",(w+2)+"px");
-    }
+  document.querySelectorAll("#pages .page").forEach(pg=>{
+    const lists=[...pg.querySelectorAll(".oos")];if(!lists.length) return;
+    const rows=lists.flatMap(o=>[...o.querySelectorAll(".orow")]),lbls=lists.flatMap(o=>[...o.querySelectorAll(".lbl")]);
+    const apply=size=>{lists.forEach(o=>{o.style.fontSize=size?size+"px":"";o.style.removeProperty("--lw")});
+      const w=Math.max(0,...lbls.map(l=>l.scrollWidth));lists.forEach(o=>o.style.setProperty("--lw",(w+2)+"px"))};
+    apply(0);
+    let size=parseFloat(getComputedStyle(lists[0]).fontSize),n=0;
+    while(n++<30&&rows.some(r=>r.scrollWidth>r.clientWidth+1)) apply(size*=.96);
   });
   document.querySelectorAll("#pages .ol").forEach(el=>{
     el.style.fontSize="";let size=parseFloat(getComputedStyle(el).fontSize),n=0;
