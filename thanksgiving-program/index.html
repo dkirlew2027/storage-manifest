@@ -256,6 +256,16 @@ body.look-bold .col>.trib-head:first-child{padding-top:0}
 body.look-bold .back h2{align-self:stretch}
 body.look-bold .float-photo:not(.sm){width:3.15in;height:3.9in;margin:6px 8px 16px 26px;border:0;box-shadow:0 0 0 1.5px var(--accent),0 0 0 6px var(--paper),0 0 0 7.5px var(--accent)}
 body.look-bold .page>.pfoot{position:absolute;left:0;right:0;bottom:.41in;text-align:center;font-size:9pt;font-weight:600;letter-spacing:2.4px;text-transform:uppercase;color:color-mix(in srgb,var(--accent) 80%,var(--deep));white-space:nowrap}
+/* ---------- Page edge (the "edge" switch): the gold frame gets a light side and a dark side, a soft shadow,
+   and a slightly deeper margin, so the inner sheet looks raised. Works with either look and any color theme. ---------- */
+body:is(.edge-light,.edge-strong){--e1:color-mix(in srgb,var(--accent) 40%,#fff);--e3:color-mix(in srgb,var(--accent) 82%,#000);--e4:color-mix(in srgb,var(--accent) 60%,#fff);
+  --eline:color-mix(in srgb,var(--accent) 50%,#000);--eshade:color-mix(in srgb,var(--deep) 60%,#000)}
+body.edge-light .page::before{inset:.27in;border:2.5px solid;border-color:var(--e1) var(--accent) var(--e3) var(--e4);opacity:1;
+  box-shadow:0 0 0 .6px color-mix(in srgb,var(--eline) 45%,transparent),inset 0 0 0 .6px color-mix(in srgb,var(--eline) 35%,transparent),3px 4px 10px color-mix(in srgb,var(--eshade) 22%,transparent),0 0 0 .3in color-mix(in srgb,var(--deep) 7%,transparent)}
+body.edge-light .page::after{inset:calc(.27in + 7px);opacity:.55}
+body.edge-strong .page::before{inset:.25in;border:5px solid;border-color:var(--e1) var(--accent) var(--e3) var(--e4);opacity:1;
+  box-shadow:0 0 0 .8px color-mix(in srgb,var(--eline) 55%,transparent),inset 0 0 0 .8px color-mix(in srgb,var(--eline) 45%,transparent),5px 6px 14px color-mix(in srgb,var(--eshade) 32%,transparent),0 0 0 .3in color-mix(in srgb,var(--deep) 13%,transparent)}
+body.edge-strong .page::after{inset:calc(.25in + 11px);opacity:.6}
 .pfoot i{font-style:normal;padding:0 6px}
 .mobile-tabs{display:none}
 
@@ -314,6 +324,11 @@ body.look-bold .page>.pfoot{position:absolute;left:0;right:0;bottom:.41in;text-a
         <select class="btn" id="lookSel" onchange="setLook(this.value)" title="Overall look">
           <option value="classic">Classic look</option>
           <option value="bold">Bold look</option>
+        </select>
+        <select class="btn" id="edgeSel" onchange="setEdge(this.value)" title="Page edge">
+          <option value="flat">Flat edge</option>
+          <option value="light">Light bevel edge</option>
+          <option value="strong">Strong bevel edge</option>
         </select>
       </div>
       <div class="status" id="status">Connecting...</div>
@@ -455,6 +470,7 @@ const DEFAULTS = {
   galleryHidden:[],
   bgWash:"soft",
   look:"classic",          // "bold" turns on the Bold look (title bands, footer line, painted hibiscus corners)
+  edge:"flat",             // page edge: "flat", "light" (light bevel) or "strong" (strong bevel)
   qrLink:"", qrCaption:""
 };
 
@@ -527,6 +543,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ph = (v,label) => (v && String(v).trim()) ? esc(v) : `<span class="ph">[${esc(label)}]</span>`;
 const bold = () => data.look==="bold";
+const edgeOf = () => /^(light|strong)$/.test(data.edge)?data.edge:"flat";
 // Text typed between two pairs of stars prints in bold: **like this**.
 const rich = t => esc(t).replace(/\n/g,"<br>").replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>");
 const paras = (txt,label,cls="") => {
@@ -1202,6 +1219,7 @@ function coverName(full){
 function renderPreview(){
   const w=data.bgWash||"soft";document.body.classList.toggle("wash-soft",w==="soft");document.body.classList.toggle("wash-plain",w==="plain");
   document.body.classList.toggle("look-bold",bold());const ls=document.getElementById("lookSel");if(ls)ls.value=bold()?"bold":"classic";
+  const eg=edgeOf();document.body.classList.toggle("edge-light",eg==="light");document.body.classList.toggle("edge-strong",eg==="strong");const es=document.getElementById("edgeSel");if(es)es.value=eg;
   const ws=document.getElementById("washSel");if(ws&&ws.value!==w)ws.value=w;
   const d=data, nm=ph(d.fullName,"Her full name");
   const P=[];pageNo=0;
@@ -1449,6 +1467,7 @@ window.addEventListener("resize",fitPreview);
 function setThemeClass(t){document.body.className=document.body.className.replace(/theme-\w+/,"theme-"+t);$("#themeSel").value=t}
 function setTheme(t){data.theme=t;setThemeClass(t);renderPreview();save()}
 function setLook(v){data.look=v==="bold"?"bold":"classic";renderPreview();save()}
+function setEdge(v){data.edge=/^(light|strong)$/.test(v)?v:"flat";renderPreview();save()}
 function setView(v){document.body.classList.toggle("view-edit",v==="edit");document.body.classList.toggle("view-preview",v==="preview");
   $("#tabEdit").classList.toggle("on",v==="edit");$("#tabPrev").classList.toggle("on",v==="preview");if(v==="preview"){fitPreview();layoutPages()}window.scrollTo(0,0)}
 async function exportData(){
@@ -1476,7 +1495,7 @@ function resetAll(){if(!confirm("This clears the program for the WHOLE family an
    open never reloads on its own. So the page checks now and then whether a newer version is published.
    If one is, it reloads by itself when nothing is waiting to be saved and nobody is typing;
    otherwise it shows an "Update now" button. BUILD changes with every published version. */
-const BUILD="2026-11-27-11";
+const BUILD="2026-11-27-12";
 let updateReady=false;
 async function getLatest(){try{await fetch(location.pathname,{cache:"reload"})}catch(e){}location.reload()}
 async function checkForUpdate(){
