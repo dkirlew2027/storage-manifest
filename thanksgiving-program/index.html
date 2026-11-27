@@ -179,13 +179,25 @@ body:is(.theme-garden,.theme-plum) .cover .pre{letter-spacing:5px;font-weight:60
 /* gallery */
 /* Photos are small "polaroid" prints: a white card, a square picture, and a wide bottom edge for a caption. */
 .polas{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--pg);padding-top:4px;min-height:var(--ph)}
-.pola-row{display:flex;justify-content:center;gap:var(--pg)}
-.pola{width:var(--pw);margin:0;background:#fff;padding:calc(var(--pw)*.06) calc(var(--pw)*.06) 0;box-shadow:0 1px 5px rgba(40,20,50,.32),0 0 0 .5px rgba(40,20,50,.12)}
+.pola-row{display:flex;justify-content:center;gap:.14in;position:relative}
+.pola{position:relative;width:var(--pw);margin:0;background:#fff;padding:calc(var(--pw)*.06) calc(var(--pw)*.06) 0;transform:rotate(var(--r,0deg));
+  box-shadow:1px 3px 7px rgba(40,20,50,.3),0 0 0 .5px rgba(40,20,50,.12)}
 .pola .tile{width:100%;aspect-ratio:1;background:var(--soft)}
 .pola .tile.photo-empty{font-size:10pt}
 .pola figcaption{height:calc(var(--pw)*.2);display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;
   font-style:italic;font-size:calc(var(--pw)*.085);line-height:1;color:#3a3340}
-/* hymns */
+/* "Hanging on a string": each row has a sagging string; every card hangs from it by a wooden clothespin and swings a little. */
+.polas.st-line .pola-row{align-self:stretch;align-items:flex-start;padding-top:.02in}
+.polas.st-line .string{position:absolute;left:-.36in;right:-.36in;top:0;width:calc(100% + .72in);height:.5in;overflow:visible;pointer-events:none}
+.polas.st-line .string path{fill:none;stroke:#4a4150;stroke-width:1.6;vector-effect:non-scaling-stroke;stroke-linecap:round}
+.polas.st-line .pola{margin-top:var(--dy,0in);transform-origin:50% 0}
+.pin{position:absolute;left:50%;top:-.17in;width:.1in;height:.4in;margin-left:-.05in;border-radius:1.5px;z-index:2;transform:rotate(var(--pr,0deg));
+  background:linear-gradient(90deg,#b98f58,#e6c896 38%,#d9b680 62%,#b0834d);box-shadow:0 1px 2px rgba(40,20,50,.35)}
+.pin::before{content:"";position:absolute;left:46%;width:8%;top:0;bottom:42%;background:rgba(90,60,25,.45)}
+.pin::after{content:"";position:absolute;left:-8%;right:-8%;top:40%;height:9%;border-radius:1px;background:linear-gradient(#9a9aa0,#6f6f76)}
+/* "Taped to the page": a strip of soft rose tape across the top edge of each card. */
+.tape{position:absolute;left:50%;top:calc(var(--pw)*-.055);width:calc(var(--pw)*.36);height:calc(var(--pw)*.11);margin-left:calc(var(--pw)*-.18);z-index:2;
+  transform:rotate(var(--pr,0deg));background:rgba(219,168,168,.86);box-shadow:0 1px 1.5px rgba(40,20,50,.16)}
 .songs{font-size:12pt;line-height:1.28}
 .stz{margin:0 0 9px}
 .stz.first{padding-top:6px}
@@ -425,7 +437,7 @@ const SECTIONS = [
   ]},
   {title:"Family", page:"Family page", fields:[["familyIntro","Opening line","e.g. She leaves to cherish her memory / Left to mourn"]], list:"family",
    after:[["predeceased","Predeceased by","optional, e.g. her husband, a son",true]]},
-  {title:"Photo Gallery (polaroids)", page:"up to 3 pages", fields:[["galleryTitle","Gallery heading"]], list:"gallery"},
+  {title:"Photo Gallery (polaroids)", page:"up to 3 pages", fields:[["galleryTitle","Gallery heading"],["galleryLayout","Polaroid style","",false,"select:line=Hanging on a string with clothespins|tape=Taped to the page|plain=Loose and tilted"]], list:"gallery"},
   {title:"Written Tributes", page:"share a page", fields:[["tributesTitle","Heading above the tributes"]], list:"tributes"},
   {title:"Songs & Poem", page:"Song words print at the back", list:"hymns",
    after:[["poemTitle","Poem or quotes title","optional, printed on the Family page"],["poemText","Poem or quotes text","Use an original family poem or one you have permission to print",true],["poemBy","Written by","optional"]]},
@@ -806,31 +818,55 @@ function writeTextBackup(){
 }
 
 /* ======================= Gallery: polaroid pages =======================
-   Photos print as small polaroid-style cards, on no more than MAX_PHOTO_PAGES pages.
-   The cards start 4 across (16 to a page) and only get smaller if there are more photos
-   than that holds. Each page gets an even share, in centered rows. */
-const MAX_PHOTO_PAGES=3, POLA_W=7.1, POLA_H=8.55, POLA_GAP=.14, POLA_ASPECT=1.14;
-function polaLayout(n){
-  n=Math.max(1,n);
-  let cols=3,pw,rows;
-  for(;;cols++){
-    pw=(POLA_W-(cols-1)*POLA_GAP)/cols;
-    rows=Math.max(1,Math.floor((POLA_H+POLA_GAP)/(pw*POLA_ASPECT+POLA_GAP)));
-    if(cols===3?cols*rows>=n:(cols*rows*MAX_PHOTO_PAGES>=n||cols>=9)) break;   // 3 across only for a handful of photos
+   Photos print as tilted polaroid-style cards, on no more than MAX_PHOTO_PAGES pages, in one of
+   three looks: hanging on a string with clothespins, taped to the page, or loose.
+   The cards are as large as the page count allows (13 or so to a page for about 40 photos) and
+   get smaller only if there are more photos than that holds. Each page gets an even share. */
+const MAX_PHOTO_PAGES=3, POLA_W=7.1, POLA_H=8.6, POLA_GAP=.14, POLA_ASPECT=1.14, POLA_MAX=2.3, POLA_OK=1.45;
+// Per look: room each row needs above its cards (string and pin, or tape), room at the sides for the tilt, and the tilt angles.
+const POLA_STYLE={
+  line:{above:.34,side:.3,tilt:[-4,3,-2.2,4.6,-3.2,2,3.8,-4.8,1.6,-3.6,2.6,-1.8]},
+  tape:{above:.12,side:.26,tilt:[-3.2,2.4,-1.6,3.6,-2.6,1.8,2.9,-3.8,1.2,-2.9,3.2,-1.4]},
+  plain:{above:.05,side:.26,tilt:[-3.4,2.6,-1.8,3.8,-2.8,2,3.1,-4,1.4,-3,3.4,-1.6]}
+};
+const polaStyle=()=>POLA_STYLE[data.galleryLayout]?data.galleryLayout:"line";
+function polaLayout(n,style){
+  n=Math.max(1,n);const st=POLA_STYLE[style];
+  let best=null;
+  for(let pages=1;pages<=MAX_PHOTO_PAGES&&!best;pages++){
+    const per=Math.ceil(n/pages);
+    for(let cols=1;cols<=10;cols++){
+      const rows=Math.ceil(per/cols);
+      const pw=Math.min(POLA_MAX,(POLA_W-st.side-(cols-1)*POLA_GAP)/cols,((POLA_H+POLA_GAP)/rows-POLA_GAP-st.above)/POLA_ASPECT);
+      if(!best||pw>best.pw+.001) best={pw,cols,pages};
+    }
+    if(best.pw<POLA_OK&&pages<MAX_PHOTO_PAGES) best=null;     // cards too small: spread over one more page
   }
-  const pages=Math.min(MAX_PHOTO_PAGES,Math.ceil(n/(cols*rows)));
   const out=[];let left=n;
-  for(let p=0;p<pages;p++){
-    const take=Math.ceil(left/(pages-p));left-=take;
-    const r=Math.ceil(take/cols),base=Math.floor(take/r),extra=take-base*r,counts=Array(r).fill(base);
+  for(let p=0;p<best.pages;p++){
+    const take=Math.ceil(left/(best.pages-p));left-=take;
+    const r=Math.ceil(take/best.cols),base=Math.floor(take/r),extra=take-base*r,counts=Array(r).fill(base);
     // rows with one more card alternate (2nd, 4th, ... then 1st, 3rd, ...)
     const order=[...counts.keys()].filter(i=>i%2).concat([...counts.keys()].filter(i=>i%2===0));
     for(let k=0;k<extra;k++)counts[order[k]]++;
     out.push(counts);
   }
-  return {pw,pages:out};
+  return {pw:best.pw,pages:out};
 }
-const POLA_TILT=[-1.8,1.2,-.6,1.9,.8,-1.4,1.6,-1,.5,-1.9,1.3,-.4];
+// One row of cards. On a string, each card hangs at the height of the string where its pin is.
+// The string is a loose curve from frame to frame (heights in inches at 0, 1/3, 2/3 and all the way across);
+// every other row is mirrored so the rows don't look copied.
+const STRING_Y=[.05,.3,.2,.02];
+function polaRow(items,first,pw,style,rowNo){
+  const st=POLA_STYLE[style],k=items.length,W=POLA_W+.72,Y=rowNo%2?[...STRING_Y].reverse():STRING_Y;
+  const drop=t=>(1-t)**3*Y[0]+3*(1-t)**2*t*Y[1]+3*(1-t)*t*t*Y[2]+t**3*Y[3];
+  const cards=items.map((p,j)=>{
+    const i=first+j,r=st.tilt[i%st.tilt.length],t=(W/2+(j-(k-1)/2)*(pw+POLA_GAP))/W;
+    const extra=style==="line"?`<i class="pin" style="--pr:${(-r*.55).toFixed(1)}deg"></i>`:style==="tape"?`<i class="tape" style="--pr:${(st.tilt[(i*5+3)%st.tilt.length]*1.3).toFixed(1)}deg"></i>`:"";
+    return `<figure class="pola" style="--r:${r}deg${style==="line"?`;--dy:${drop(t).toFixed(3)}in`:""}">${extra}${imgOr(p.img,"tile","Photo "+(i+1))}<figcaption>${esc(p.cap)}</figcaption></figure>`}).join("");
+  const string=style==="line"?`<svg class="string" viewBox="0 0 300 50" preserveAspectRatio="none"><path d="M0 ${Y[0]*100} C100 ${Y[1]*100} 200 ${Y[2]*100} 300 ${Y[3]*100}"/></svg>`:"";
+  return `<div class="pola-row">${string}${cards}</div>`;
+}
 
 /* ======================= Photo adjust (position, zoom, rotate) ======================= */
 // Each photo fills a fixed shape, so part of it is always cropped. The family picks
@@ -1112,11 +1148,10 @@ function renderPreview(){
     P.push(flowPage("Tributes",`${d.tributesTitle?`<div class="trib-kicker">${esc(d.tributesTitle)}</div>`:""}`,tb,1));
   }
   // Photo gallery: polaroids, on no more than three pages
-  const g=d.gallery.length?d.gallery:[{img:"",cap:""}], lay=polaLayout(g.length);let gi=0;
+  const g=d.gallery.length?d.gallery:[{img:"",cap:""}], pstyle=polaStyle(), lay=polaLayout(g.length,pstyle);let gi=0;
   lay.pages.forEach(rows=>{
     P.push(page("Photo Gallery",`<h2 class="ol">${ph(d.galleryTitle,"Gallery heading")}</h2><div class="flourish">&#10022; &#10022; &#10022;</div>
-      <div class="polas" style="--pw:${lay.pw.toFixed(3)}in;--pg:${POLA_GAP}in;--ph:${lay.pages.length>1?POLA_H-.4:0}in">${rows.map(cnt=>`<div class="pola-row">${g.slice(gi,gi+=cnt).map((p,j)=>{const i=gi-cnt+j;
-        return `<figure class="pola" style="transform:rotate(${POLA_TILT[i%POLA_TILT.length]}deg)">${imgOr(p.img,"tile","Photo "+(i+1))}<figcaption>${esc(p.cap)}</figcaption></figure>`}).join("")}</div>`).join("")}</div>`));
+      <div class="polas st-${pstyle}" style="--pw:${lay.pw.toFixed(3)}in;--pg:${(POLA_GAP+POLA_STYLE[pstyle].above-(pstyle==="line"?.28:0)).toFixed(2)}in;--ph:${lay.pages.length>1?POLA_H-.4:0}in">${rows.map((cnt,rn)=>polaRow(g.slice(gi,gi+=cnt),gi-cnt,lay.pw,pstyle,rn)).join("")}</div>`));
   });
   // Graveside & bearers
   const chor=(d.choruses||[]).filter(c=>(c.t||"").trim());
