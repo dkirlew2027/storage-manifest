@@ -205,12 +205,17 @@ body:is(.theme-garden,.theme-plum) .cover .pre{letter-spacing:5px;font-weight:60
 /* "Taped to the page": a strip of soft rose tape across the top edge of each card. */
 .tape{position:absolute;left:50%;top:calc(var(--pw)*-.055);width:calc(var(--pw)*.36);height:calc(var(--pw)*.11);margin-left:calc(var(--pw)*-.18);z-index:2;
   transform:rotate(var(--pr,0deg));background:rgba(219,168,168,.86);box-shadow:0 1px 1.5px rgba(40,20,50,.16)}
-.songs{font-size:12pt;line-height:1.28}
-.stz{margin:0 0 9px}
+.songs{font-size:12.5pt;line-height:1.28}
+.song{padding:13px 0 6px;border-top:1px solid color-mix(in srgb,var(--accent) 50%,transparent)}
+.col>.song:first-child{border-top:0;padding-top:0}
+.song-head{margin-bottom:5px}
+.song-body{columns:2;column-gap:.4in}
+.stz{margin:0 0 9px;break-inside:avoid}
 .stz.part{margin-bottom:0}
-.stz.first{padding-top:6px}
-.col>.stz.first:first-child{padding-top:0}
-.stz .ht{font-weight:700;color:var(--deep);text-transform:uppercase;letter-spacing:1px;font-size:.98em;margin-bottom:1px}
+.song .ht{font-size:.98em}
+.song .hs{font-size:.86em;color:var(--accent);font-style:italic}
+.stz .ln,.song>.ln{padding-left:1.1em;text-indent:-1.1em}
+.ht{font-weight:700;color:var(--deep);text-transform:uppercase;letter-spacing:1px;font-size:.98em;margin-bottom:1px}
 .stz .hs{font-size:.86em;color:var(--accent);font-style:italic;margin-bottom:4px}
 .stz .ln{padding-left:1.1em;text-indent:-1.1em}
 .ht{font-weight:700;color:var(--deep);text-transform:uppercase;letter-spacing:1px;font-size:12pt}
@@ -1079,22 +1084,21 @@ function paraBlocks(txt,label,firstCls=""){
   if(!txt||!txt.trim()) return [`<div class="para"><span class="ph">[${esc(label)}]</span></div>`];
   return txt.trim().split(/\n\s*\n/).map((p,i)=>`<div class="para ${i===0?firstCls:""}">${esc(p).replace(/\n/g,"<br>")}</div>`);
 }
-// Song words: one block per verse, so a long song can continue in the next column.
+// Song words: each song is one block that stays together, with its own two columns under its title
+// (verse on the left, chorus on the right), so one song never runs into the next.
 // A verse longer than 8 lines (words pasted with no blank lines between verses) is cut into
-// 6-line pieces that sit together with no gap, so it can also carry on in the next column.
-function songBlocks(title,sub,words,label){
-  const head=`<div class="ht">${ph(title,"Song title")}</div>${sub?`<div class="hs">${esc(sub)}</div>`:""}`;
+// 6-line pieces that sit together with no gap, so its two columns can still balance.
+function songBlock(title,sub,words,label){
+  const head=`<div class="song-head"><div class="ht">${ph(title,"Song title")}</div>${sub?`<div class="hs">${esc(sub)}</div>`:""}</div>`;
   const st=String(words||"").trim()?String(words).trim().split(/\n\s*\n/):null;
-  if(!st) return [`<div class="stz first">${head}<div class="ln"><span class="ph">[${esc(label)}]</span></div></div>`];
+  if(!st) return `<div class="song">${head}<div class="ln"><span class="ph">[${esc(label)}]</span></div></div>`;
   const out=[];
-  st.forEach((v,i)=>{
+  st.forEach(v=>{
     const ls=v.split("\n"),size=ls.length>8?6:ls.length;
-    for(let k=0;k<ls.length;k+=size){
-      const last=k+size>=ls.length;
-      out.push(`<div class="stz ${i===0&&k===0?"first":""} ${last?"":"part"}">${i===0&&k===0?head:""}${ls.slice(k,k+size).map(l=>`<div class="ln">${esc(l.trim())||"&nbsp;"}</div>`).join("")}</div>`);
-    }
+    for(let k=0;k<ls.length;k+=size)
+      out.push(`<div class="stz ${k+size>=ls.length?"":"part"}">${ls.slice(k,k+size).map(l=>`<div class="ln">${esc(l.trim())||"&nbsp;"}</div>`).join("")}</div>`);
   });
-  return out;
+  return `<div class="song">${head}<div class="song-body">${out.join("")}</div></div>`;
 }
 const flowPage=(label,head,blocks,cols,cls="")=>page(label,`${head}<div class="cols c${cols} ${cls}"><div class="col">${blocks.join("")}</div>${cols>1?'<div class="col"></div>'.repeat(cols-1):""}</div>`,"",`data-flow="${cols}" data-cls="${cls}"`);
 let pageNo=0;
@@ -1196,12 +1200,12 @@ function renderPreview(){
   });
   // Song words, at the back: songs typed under Order of Service / Graveside lines, the Songs list, then choruses
   const sb=[];
-  const withWords=list=>(list||[]).filter(it=>it.w&&it.w.trim()).forEach(it=>sb.push(...songBlocks(it.det||it.lbl,it.det?it.lbl:"",it.w)));
+  const withWords=list=>(list||[]).filter(it=>it.w&&it.w.trim()).forEach(it=>sb.push(songBlock(it.det||it.lbl,it.det?it.lbl:"",it.w)));
   withWords(d.order);
-  (d.hymns||[]).forEach(h=>sb.push(...songBlocks(h.t,h.s,h.b,"Song words")));
+  (d.hymns||[]).forEach(h=>sb.push(songBlock(h.t,h.s,h.b,"Song words")));
   withWords(d.graveside);
-  (d.choruses||[]).filter(c=>c.b&&c.b.trim()).forEach(c=>sb.push(...songBlocks(c.t,"Graveside chorus",c.b)));
-  if(sb.length) P.push(flowPage("Songs",`<h2 class="ol">Songs of Comfort</h2><div class="flourish">&#10022; &#10022; &#10022;</div>`,sb,2,"songs"));
+  (d.choruses||[]).filter(c=>c.b&&c.b.trim()).forEach(c=>sb.push(songBlock(c.t,"Graveside chorus",c.b)));
+  if(sb.length) P.push(flowPage("Songs",`<h2 class="ol">Songs of Comfort</h2><div class="flourish">&#10022; &#10022; &#10022;</div>`,sb,1,"songs"));
   // Back cover
   const ack=(d.ackText||"").replace("[Name]", d.fullName||"[Name]");
   P.push(page("Back cover",`<div class="back">
@@ -1365,7 +1369,7 @@ function resetAll(){if(!confirm("This clears the program for the WHOLE family an
    open never reloads on its own. So the page checks now and then whether a newer version is published.
    If one is, it reloads by itself when nothing is waiting to be saved and nobody is typing;
    otherwise it shows an "Update now" button. BUILD changes with every published version. */
-const BUILD="2026-11-27-7";
+const BUILD="2026-11-27-8";
 let updateReady=false;
 async function getLatest(){try{await fetch(location.pathname,{cache:"reload"})}catch(e){}location.reload()}
 async function checkForUpdate(){
