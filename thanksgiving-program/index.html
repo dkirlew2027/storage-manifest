@@ -95,6 +95,11 @@ details.sec>summary .pg{font-weight:400;color:#888;font-size:12px}
 .page h3{font-weight:700;color:var(--accent);font-size:15pt;margin:14px 0 4px;text-transform:uppercase;letter-spacing:1.5px;text-align:center}
 .flourish{text-align:center;color:var(--accent);font-size:16pt;margin:2px 0 14px;letter-spacing:6px}
 .script{font-family:"Great Vibes",cursive;font-weight:400}
+/* Every page's content sits in .fit, which is scaled down just enough to stay on one sheet. */
+.fit{display:flow-root}
+.ol{white-space:nowrap;max-width:100%}
+.nb{white-space:nowrap}
+.verse .ref{display:block;font-style:normal;font-size:.82em;letter-spacing:1.5px;text-transform:uppercase;color:var(--deep);margin-top:5px}
 .ph{background:#fff3c4;color:#8a6d00;border-bottom:1px dashed #c9a400;padding:0 3px;border-radius:3px;font-style:italic}
 body.hide-ph .ph{background:none;border:none;color:transparent}
 /* cover */
@@ -104,10 +109,10 @@ body.hide-ph .ph{background:none;border:none;color:transparent}
 .cover .photo.empty,.photo-empty{display:grid;place-items:center;color:#8a8a8a;font-size:12pt;font-style:italic}
 .cover .name{font-size:44pt;line-height:1.05;color:var(--deep)}
 .cover .honor{font-size:12pt;letter-spacing:4px;text-transform:uppercase;color:var(--deep);margin-top:4px}
-.cover .first{font-size:54pt;line-height:1;color:var(--deep)}
-.cover .rest{font-size:30pt;line-height:1.08;letter-spacing:2px;text-transform:uppercase;font-weight:600;color:var(--deep)}
+.cover .first{font-size:54pt;line-height:1;color:var(--deep);margin-top:14px}
+.cover .rest{font-size:30pt;line-height:1.08;letter-spacing:2px;text-transform:uppercase;font-weight:600;color:var(--deep);margin-top:12px}
 .cover .rest .last{color:var(--accent)}
-.cover .divider{color:var(--accent);letter-spacing:6px;margin:8px 0 2px;font-size:12pt}
+.cover .divider{color:var(--accent);letter-spacing:6px;margin:16px 0 4px;font-size:12pt}
 /* ---- Lavender Garden theme: watercolor wash, florals, soft-edged photo ---- */
 .flora{display:none;position:absolute;pointer-events:none;z-index:0}
 body:is(.theme-garden,.theme-plum) .flora{display:block}
@@ -128,62 +133,76 @@ body.wash-plain:is(.theme-garden,.theme-plum) .page{background:#fff}
 body.theme-plum .flora{filter:hue-rotate(38deg) saturate(1.1)}
 body:is(.theme-garden,.theme-plum) .page::before{border-color:var(--accent);opacity:.8}
 body:is(.theme-garden,.theme-plum) .cover{padding-top:.3in}
-body:is(.theme-garden,.theme-plum) .cover .photo{width:4.4in;height:4.3in;margin:10px 0 6px;border-radius:14px;border:0;box-shadow:none;background:transparent;
+body:is(.theme-garden,.theme-plum) .cover .photo{width:4.1in;height:4in;margin:16px 0 8px;border-radius:14px;border:0;box-shadow:none;background:transparent;
   -webkit-mask-image:radial-gradient(ellipse 72% 70% at 50% 45%,#000 58%,transparent 80%);mask-image:radial-gradient(ellipse 72% 70% at 50% 45%,#000 58%,transparent 80%)}
 body:is(.theme-garden,.theme-plum) .cover .photo.photo-empty{-webkit-mask-image:none;mask-image:none;border:1px dashed var(--accent)}
 body:is(.theme-garden,.theme-plum) .cover .pre{letter-spacing:5px;font-weight:600}
-.cover .nick{font-size:15pt;font-style:italic;margin-top:6px}
-.cover .dates{display:flex;gap:40px;justify-content:center;margin:16px 0 8px;font-size:15pt}
-.cover .dates b{display:block;color:var(--accent);text-transform:uppercase;letter-spacing:2px;font-size:11pt}
-.cover .verse{font-style:italic;max-width:5.6in;margin:10px auto 0;font-size:14pt}
-.cover .svc{margin-top:auto;font-size:13pt;padding-top:20px;line-height:1.45}
+.cover .nick{font-size:15pt;font-style:italic;margin-top:12px}
+.cover .dates{display:flex;gap:56px;justify-content:center;margin:24px 0 0;font-size:15pt;white-space:nowrap}
+.cover .dates b{display:block;color:var(--accent);text-transform:uppercase;letter-spacing:2px;font-size:11pt;margin-bottom:3px}
+.cover .verse{font-style:italic;max-width:6.4in;margin:24px auto 0;font-size:14pt}
+.cover .svc{font-size:13pt;padding-top:26px;line-height:1.5}
 /* order of service */
-.officiants{display:grid;grid-template-columns:1fr 1fr;gap:2px 24px;font-size:12.5pt;margin:6px 0 10px;text-align:center}
+.officiants{display:grid;grid-template-columns:1fr 1fr;gap:2px 24px;font-size:13pt;margin:6px 0 16px;text-align:center;white-space:nowrap}
 .officiants b{display:block;color:var(--accent);font-size:9.5pt;text-transform:uppercase;letter-spacing:1.5px}
-.oos{width:100%;border-collapse:collapse;font-size:13.5pt}
-.oos td{padding:3px 4px;vertical-align:top}
-.oos td.lbl{font-weight:700;white-space:nowrap;width:40%;color:var(--deep)}
-.oos td.det{font-style:italic}
-.oos td.by{text-align:right;width:34%}
-.oos tr{break-inside:avoid}
-.oos tr.words td{padding:0 4px 8px 18px}
-.sw{columns:2;column-gap:.3in;font-size:11pt;line-height:1.25;white-space:pre-wrap;font-style:italic;color:var(--ink);break-inside:avoid}
-.trib-title{font-family:"Great Vibes",cursive;font-weight:400;text-transform:none;font-size:40pt;letter-spacing:0;margin:4px 0 0}
-.trib-by{text-align:center;text-transform:uppercase;letter-spacing:2px;font-size:12pt;color:var(--deep)}
-.oos tr.headrow td{padding-top:10px;text-align:center;color:var(--accent);text-transform:uppercase;letter-spacing:2px;font-weight:700;font-size:11.5pt}
+/* Each item is one line: label, detail, name. Only a list of several names may wrap, and only between names. */
+.oos{font-size:13.5pt;--lw:2in}
+.orow{display:grid;grid-template-columns:var(--lw) auto minmax(0,1fr);column-gap:.16in;padding:4.5px 4px;align-items:baseline;break-inside:avoid}
+.orow .lbl{font-weight:700;white-space:nowrap;color:var(--deep)}
+.orow .det{font-style:italic;white-space:nowrap}
+.orow .by{text-align:right}
+.chor-list{text-align:center;font-style:italic;margin:0 0 6px;line-height:1.5}
+.chor-list i{color:var(--accent);font-style:normal;padding:0 7px;font-size:.7em}
+.bearers{display:flex;flex-wrap:wrap;justify-content:space-evenly;gap:10px 30px;margin-top:22px;font-size:13.5pt;white-space:nowrap}
+.bearers .fam-group{margin:0}
+/* written tributes share a page */
+.trib-head{clear:both;text-align:center;padding-top:10px}
+.col>.trib-head:first-child{padding-top:0}
+.page h2.trib-title{font-family:"Great Vibes",cursive;font-weight:400;text-transform:none;font-size:30pt;line-height:1.15;letter-spacing:0;margin:0}
+.trib-by{text-align:center;text-transform:uppercase;letter-spacing:2px;font-size:10.5pt;color:var(--deep);margin:0 0 8px}
+.trib-kicker{text-align:center;letter-spacing:3px;text-transform:uppercase;color:var(--accent);font-size:12.5pt;margin:0 0 6px}
 /* life sketch */
-.sketch p{margin:0 0 10px;text-align:justify}
-.sketch .float-photo{float:right;width:2.6in;height:3.2in;object-fit:cover;margin:4px 0 10px 18px;border:3px solid var(--paper);box-shadow:0 0 0 1.5px var(--accent);background:var(--soft)}
-.sketch .float-photo.photo-empty{display:grid}
+.cols{display:grid;gap:.35in;align-items:start}
+.cols.c2{grid-template-columns:1fr 1fr}
+.col{display:flow-root;min-width:0}
+.para{margin:0 0 10px;text-align:justify}
+.float-photo{float:right;clear:right;width:2.6in;height:3.2in;object-fit:cover;margin:4px 0 10px 18px;border:3px solid var(--paper);box-shadow:0 0 0 1.5px var(--accent);background:var(--soft)}
+.float-photo.sm{width:1.9in;height:2.35in}
+.float-photo.photo-empty{display:grid}
 .dropcap::first-letter{float:left;font-size:46pt;line-height:.85;padding:4px 6px 0 0;color:var(--accent);font-weight:700}
 /* family */
-.two-col{columns:2;column-gap:.4in}
+.two-col{columns:2;column-gap:.4in;white-space:nowrap}
 .fam-group{break-inside:avoid;margin:0 0 10px}
 .fam-group b{display:block;color:var(--accent);text-transform:uppercase;letter-spacing:1.5px;font-size:10.5pt}
 .center{text-align:center}
 .small{font-size:12.5pt}
 /* gallery */
-.gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
-.gallery figure{margin:0;text-align:center}
-.gallery .frame,.gallery .photo-empty{width:100%;height:2.7in;border:3px solid var(--paper);box-shadow:0 0 0 1.5px var(--accent);background:var(--soft)}
-.gallery figcaption{font-style:italic;font-size:12pt;margin-top:4px}
-.gallery.collage,.gallery.grid{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:.96in;gap:6px;grid-auto-flow:dense}
-.gallery.collage figure,.gallery.grid figure{position:relative;margin:0;min-height:0}
-.gallery.collage .tile,.gallery.grid .tile{width:100%;height:100%;border:3px solid var(--paper);box-shadow:0 0 0 1.5px var(--accent);background:var(--soft)}
-.gallery.collage figcaption,.gallery.grid figcaption{position:absolute;left:3px;right:3px;bottom:3px;margin:0;padding:3px 6px;font-size:10.5pt;
-  background:color-mix(in srgb,var(--paper) 82%,transparent);text-align:center}
-.gallery.n1{grid-template-columns:1fr}.gallery.n1 .frame,.gallery.n1 .photo-empty{height:7in}
+/* Photos are small "polaroid" prints: a white card, a square picture, and a wide bottom edge for a caption. */
+.polas{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--pg);padding-top:4px;min-height:var(--ph)}
+.pola-row{display:flex;justify-content:center;gap:var(--pg)}
+.pola{width:var(--pw);margin:0;background:#fff;padding:calc(var(--pw)*.06) calc(var(--pw)*.06) 0;box-shadow:0 1px 5px rgba(40,20,50,.32),0 0 0 .5px rgba(40,20,50,.12)}
+.pola .tile{width:100%;aspect-ratio:1;background:var(--soft)}
+.pola .tile.photo-empty{font-size:10pt}
+.pola figcaption{height:calc(var(--pw)*.2);display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;
+  font-style:italic;font-size:calc(var(--pw)*.085);line-height:1;color:#3a3340}
 /* hymns */
-.hymns{columns:2;column-gap:.35in;font-size:12.5pt;line-height:1.3}
-.hymn{break-inside:avoid;margin:0 0 14px}
-.hymn .ht{font-weight:700;color:var(--deep);text-transform:uppercase;letter-spacing:1px;font-size:12pt;margin-bottom:3px}
-.hymn .hs{font-size:10.5pt;color:var(--accent);font-style:italic;margin-bottom:4px}
-.hymn .hb{white-space:pre-wrap}
+.songs{font-size:12pt;line-height:1.28}
+.stz{margin:0 0 9px}
+.stz.first{padding-top:6px}
+.col>.stz.first:first-child{padding-top:0}
+.stz .ht{font-weight:700;color:var(--deep);text-transform:uppercase;letter-spacing:1px;font-size:.98em;margin-bottom:1px}
+.stz .hs{font-size:.86em;color:var(--accent);font-style:italic;margin-bottom:4px}
+.stz .ln{padding-left:1.1em;text-indent:-1.1em}
+.ht{font-weight:700;color:var(--deep);text-transform:uppercase;letter-spacing:1px;font-size:12pt}
 /* back */
 .back{display:flex;flex-direction:column;align-items:center;text-align:center}
-.back .bphoto{width:3.3in;height:3.3in;object-fit:cover;border-radius:50%;box-shadow:0 0 0 2px var(--accent);border:4px solid var(--paper);background:var(--soft);margin:10px 0}
+.back .bphoto{width:3.3in;height:3.3in;object-fit:cover;border-radius:50%;box-shadow:0 0 0 2px var(--accent);border:4px solid var(--paper);margin:10px 0;
+  background:radial-gradient(circle at 50% 42%,#fff 35%,color-mix(in srgb,var(--soft) 70%,#fff) 100%)}
 .back .ack{max-width:6in;font-size:14pt}
 .back .credit{margin-top:auto;font-size:11pt;opacity:.8;padding-top:16px}
+.poem{text-align:center;font-style:italic}
+.poem>div{text-wrap:balance;min-height:.55em}
+.verse{text-wrap:balance}
 .boxed{border:1px solid var(--accent);padding:10px 14px;margin:12px auto;max-width:6in;background:color-mix(in srgb,var(--soft) 60%,transparent)}
 .mobile-tabs{display:none}
 
@@ -206,7 +225,7 @@ body:is(.theme-garden,.theme-plum) .cover .pre{letter-spacing:5px;font-weight:60
   .app{display:block;height:auto}
   .preview{padding:0;overflow:visible;display:block!important}
   .pages{gap:0;display:block;zoom:1!important}
-  .page{box-shadow:none;break-after:page;page-break-after:always;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .page{box-shadow:none;break-after:page;page-break-after:always;margin:0;height:11in;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .ph{background:none!important;border:none!important}
 }
 </style>
@@ -390,34 +409,34 @@ const SECTIONS = [
     ["coverVerse","Verse or quote on cover","",true],
     ["coverPhoto","Cover photo","",false,"img"]
   ]},
-  {title:"Service details", page:"Pages 1 & 2", fields:[
+  {title:"Service details", page:"Cover & Order of Service", fields:[
     ["serviceDate","Date of service"],["serviceTime","Time","e.g. 11:00 a.m."],["viewing","Viewing","optional, e.g. Viewing at 10:00 a.m."],
     ["church","Church name"],["churchAddress","Church address / district, parish"],
     ["officiating","Officiating Minister"],["moderator","Moderator / Presiding"],
-    ["musician","Musician / Organist"],["funeralHome","Funeral home"],
-    ["interment","Interment (cemetery or family plot)"],["intermentAddress","Interment location"]
+    ["funeralHome","Funeral home"],
+    ["interment","Burial place (shown on the Graveside page)","cemetery or family plot"],["intermentAddress","Burial location"]
   ]},
-  {title:"Order of Service", page:"Page 2", list:"order"},
-  {title:"Graveside / Committal", page:"Page 7", fields:[["graveIntro","Note above graveside order","",true]], list:"graveside"},
-  {title:"Life Sketch (Obituary)", page:"Page 3", fields:[
+  {title:"Order of Service", page:"one page", list:"order"},
+  {title:"Graveside / Committal", page:"Graveside page", fields:[["graveIntro","Note above graveside order","",true]], list:"graveside"},
+  {title:"Life Sketch (Obituary)", page:"Life Sketch", fields:[
     ["sketchTitle","Page heading","e.g. Life Sketch, Obituary, Reflections"],
     ["lifeSketch","Her story","Leave a blank line between paragraphs. Where she was born (district and parish), her parents, school, church, work, marriage, children, migration, what she was known for.",true,"tall"],
     ["sketchPhoto","Photo beside the story","",false,"img"]
   ]},
-  {title:"Family", page:"Page 4", fields:[["familyIntro","Opening line","e.g. She leaves to cherish her memory / Left to mourn"]], list:"family",
+  {title:"Family", page:"Family page", fields:[["familyIntro","Opening line","e.g. She leaves to cherish her memory / Left to mourn"]], list:"family",
    after:[["predeceased","Predeceased by","optional, e.g. her husband, a son",true]]},
-  {title:"Photo Gallery / Collage", page:"Page 5+", fields:[["galleryTitle","Gallery heading"],["galleryLayout","Layout","",false,"select:collage=Collage (mixed sizes, 7 photos per page)|grid=Grid (even boxes, 6 per page)"]], list:"gallery"},
-  {title:"Written Tributes", page:"one page each", fields:[["tributesTitle","Heading for the first tribute page"]], list:"tributes"},
-  {title:"Hymns & Poem", page:"Page 6", list:"hymns",
-   after:[["poemTitle","Poem or tribute title","optional"],["poemText","Poem or tribute text","Use an original family poem or one you have permission to print",true],["poemBy","Written by","optional"]]},
-  {title:"Graveside Choruses", page:"Graveside page", list:"choruses"},
-  {title:"Pallbearers & Helpers", page:"Page 7", fields:[
+  {title:"Photo Gallery (polaroids)", page:"up to 3 pages", fields:[["galleryTitle","Gallery heading"]], list:"gallery"},
+  {title:"Written Tributes", page:"share a page", fields:[["tributesTitle","Heading above the tributes"]], list:"tributes"},
+  {title:"Songs & Poem", page:"Song words print at the back", list:"hymns",
+   after:[["poemTitle","Poem or quotes title","optional, printed on the Family page"],["poemText","Poem or quotes text","Use an original family poem or one you have permission to print",true],["poemBy","Written by","optional"]]},
+  {title:"Graveside Choruses", page:"Titles on Graveside page, words at the back", list:"choruses"},
+  {title:"Pallbearers & Helpers", page:"Graveside page", fields:[
     ["pallbearers","Pallbearers (church to hearse)","one name per line, e.g. Christopher Ellis (Son)",true],
     ["pallbearers2","Pallbearers (hearse to graveside)","optional, one name per line",true],
     ["flowerBearers","Flower bearers","one name per line",true],
     ["ushers","Ushers","one name per line",true]
   ]},
-  {title:"Back cover", page:"Page 8", fields:[
+  {title:"Back cover", page:"Last page", fields:[
     ["ackText","Acknowledgement","",true,"tall"],["ackFrom","Signed","e.g. The Brown Family"],
     ["repast","Repast / gathering after","e.g. All are invited to the family home in ... after interment",true],
     ["backVerse","Closing verse","",true],
@@ -426,8 +445,8 @@ const SECTIONS = [
 ];
 
 const LIST_DEF = {
-  order:{label:"service item", cols:[["lbl","Item"],["det","Detail (song title, scripture)"],["by","Led by / name",true],["w","Song words (optional, printed under this line)",true,"ta"]], blank:{lbl:"",det:"",by:"",w:""}},
-  graveside:{label:"graveside item", cols:[["lbl","Item"],["det","Detail"],["by","Led by",true],["w","Song words (optional, printed under this line)",true,"ta"]], blank:{lbl:"",det:"",by:"",w:""}},
+  order:{label:"service item", cols:[["lbl","Item"],["det","Detail (song title, scripture)"],["by","Led by / name",true],["w","Song words (optional, printed on the song pages at the back)",true,"ta"]], blank:{lbl:"",det:"",by:"",w:""}},
+  graveside:{label:"graveside item", cols:[["lbl","Item"],["det","Detail"],["by","Led by",true],["w","Song words (optional, printed on the song pages at the back)",true,"ta"]], blank:{lbl:"",det:"",by:"",w:""}},
   tributes:{label:"written tribute", cols:[["title","Title (e.g. Husband, Tribute to Mom)"],["by","Written by"],["img","Photo of the writer (optional)",true,"img"],["text","Tribute text (blank line between paragraphs)",true,"ta"]], blank:{title:"",by:"",img:"",text:""}},
   choruses:{label:"chorus", cols:[["t","Chorus title",true],["b","Words",true,"ta"]], blank:{t:"",b:""}},
   family:{label:"family group", cols:[["grp","Group (e.g. Children)"],["names","Names, one per line",true,"ta"]], blank:{grp:"",names:""}},
@@ -709,7 +728,7 @@ function mergeFolderIntoProgram(){
   if(changed) save();
 }
 function resortToFolderOrder(){
-  if(!confirm("Put the collage back in folder order (her alone first, groups last)? Captions and adjustments are kept."))return;
+  if(!confirm("Put the photo pages back in folder order (her alone first, groups last)? Captions and adjustments are kept."))return;
   const caps=Object.fromEntries(data.gallery.map(g=>[g.img,g.cap]));const hidden=new Set(data.galleryHidden||[]);
   const extra=data.gallery.filter(g=>!(g.img||"").startsWith("file:")||!/^\s*[1-4]/.test(sectionOf(g.img)));
   data.gallery=[...folderOrder().filter(f=>!hidden.has(fileRef(f.path))).map(f=>({img:fileRef(f.path),cap:caps[fileRef(f.path)]||""})),...extra];
@@ -739,7 +758,7 @@ function folderBanner(){
   if(!FOLDER.active) return "";
   const counts={};for(const g of data.gallery){const s=sectionOf(g.img)||"Other";counts[s]=(counts[s]||0)+1}
   return `<div class="help" style="border:1px solid #f3e3a5;border-radius:8px;margin:0 0 10px">
-    <b>Photos come from your OneDrive folder.</b> In the collage now: ${Object.entries(counts).map(([f,n])=>`${esc(f)} (${n})`).join(", ")||"none"}.<br>
+    <b>Photos come from your OneDrive folder.</b> On the photo pages now: ${Object.entries(counts).map(([f,n])=>`${esc(f)} (${n})`).join(", ")||"none"}.<br>
     Use Adjust, captions, the arrows, Remove and Change below as usual. New files you put in the folders show up after <b>Refresh photos</b>.<br><br>
     <button class="btn small" onclick="event.preventDefault();folderButton()">Refresh photos</button>
     <button class="btn small" onclick="event.preventDefault();resortToFolderOrder()">Re-sort in folder order</button>
@@ -786,18 +805,32 @@ function writeTextBackup(){
   },3000);
 }
 
-/* ======================= Gallery / collage layout =======================
-   Each gallery page is a 6-column x 8-row grid. Collage pages hold up to 7 photos in
-   mixed sizes; grid pages hold up to 6 even boxes. Extra photos flow onto more pages. */
-const COL_IN=7.0/6, ROW_IN=0.96;
-const COLLAGE={1:[[6,8]],2:[[6,4],[6,4]],3:[[6,4],[3,4],[3,4]],4:[[3,4],[3,4],[3,4],[3,4]],
-  5:[[4,4],[2,4],[2,4],[2,4],[2,4]],6:[[3,3],[3,3],[2,2],[2,2],[2,2],[6,3]],
-  7:[[4,3],[2,3],[2,2],[2,2],[2,2],[3,3],[3,3]]};
-const GRID={1:[[6,8]],2:[[6,4],[6,4]],3:[[6,3],[3,5],[3,5]],4:[[3,4],[3,4],[3,4],[3,4]],
-  5:[[6,4],[3,4],[3,4],[3,4],[3,4]],6:[[3,3],[3,3],[3,3],[3,3],[3,2],[3,2]]};
-const perPage=()=>data.galleryLayout==="grid"?6:7;
-function galleryTile(i){const n=Math.max(1,galleryList().length),per=perPage(),start=Math.floor(i/per)*per,
-  cnt=Math.min(per,n-start),pat=(data.galleryLayout==="grid"?GRID:COLLAGE)[cnt]||COLLAGE[7];const [c,r]=pat[i-start]||[2,2];return {c,r}}
+/* ======================= Gallery: polaroid pages =======================
+   Photos print as small polaroid-style cards, on no more than MAX_PHOTO_PAGES pages.
+   The cards start 4 across (16 to a page) and only get smaller if there are more photos
+   than that holds. Each page gets an even share, in centered rows. */
+const MAX_PHOTO_PAGES=3, POLA_W=7.1, POLA_H=8.55, POLA_GAP=.14, POLA_ASPECT=1.14;
+function polaLayout(n){
+  n=Math.max(1,n);
+  let cols=3,pw,rows;
+  for(;;cols++){
+    pw=(POLA_W-(cols-1)*POLA_GAP)/cols;
+    rows=Math.max(1,Math.floor((POLA_H+POLA_GAP)/(pw*POLA_ASPECT+POLA_GAP)));
+    if(cols===3?cols*rows>=n:(cols*rows*MAX_PHOTO_PAGES>=n||cols>=9)) break;   // 3 across only for a handful of photos
+  }
+  const pages=Math.min(MAX_PHOTO_PAGES,Math.ceil(n/(cols*rows)));
+  const out=[];let left=n;
+  for(let p=0;p<pages;p++){
+    const take=Math.ceil(left/(pages-p));left-=take;
+    const r=Math.ceil(take/cols),base=Math.floor(take/r),extra=take-base*r,counts=Array(r).fill(base);
+    // rows with one more card alternate (2nd, 4th, ... then 1st, 3rd, ...)
+    const order=[...counts.keys()].filter(i=>i%2).concat([...counts.keys()].filter(i=>i%2===0));
+    for(let k=0;k<extra;k++)counts[order[k]]++;
+    out.push(counts);
+  }
+  return {pw,pages:out};
+}
+const POLA_TILT=[-1.8,1.2,-.6,1.9,.8,-1.4,1.6,-1,.5,-1.9,1.3,-.4];
 
 /* ======================= Photo adjust (position, zoom, rotate) ======================= */
 // Each photo fills a fixed shape, so part of it is always cropped. The family picks
@@ -812,7 +845,7 @@ function shapeFor(p){
   if(p==="backPhoto") return {w:3.3,h:3.3,r:"50%"};
   if(p.startsWith("tributes.")) return {w:2.6,h:3.2,r:"0"};
   if(p==="sketchPhoto") return {w:2.6,h:3.2,r:"0"};
-  const i=+p.split(".")[1]||0, t=galleryTile(i);return {w:t.c*COL_IN,h:t.r*ROW_IN,r:"0"};
+  return {w:2.4,h:2.4,r:"0"};   // gallery polaroids are square
 }
 let adj=null; // {path, id, a}
 function openAdjust(p){
@@ -909,7 +942,9 @@ function renderForm(){
 }
 function setPath(path,val){const p=path.split(".");if(p.length===1)data[p[0]]=val;else data[p[0]][+p[1]][p[2]]=val}
 
-$("#form").addEventListener("input",e=>{const p=e.target.dataset.path;if(!p)return;setPath(p,e.target.value);renderPreview();save()});
+// Typing updates the preview after a short pause (laying out the pages takes a moment).
+let typeTimer=null;
+$("#form").addEventListener("input",e=>{const p=e.target.dataset.path;if(!p)return;setPath(p,e.target.value);clearTimeout(typeTimer);typeTimer=setTimeout(renderPreview,250);save()});
 $("#form").addEventListener("change",async e=>{
   const p=e.target.dataset.img;if(!p||!e.target.files[0])return;
   setStatus("Adding photo...");
@@ -917,7 +952,7 @@ $("#form").addEventListener("change",async e=>{
   renderForm();renderPreview();save();openAdjust(p);
 });
 /* ---- Photo picker: choose many photos, then keep/skip each and pick where it goes ---- */
-const PLACES=[["collage","Collage"],["coverPhoto","Front cover"],["sketchPhoto","Beside life sketch"],["backPhoto","Back cover"]];
+const PLACES=[["collage","Photo pages"],["coverPhoto","Front cover"],["sketchPhoto","Beside life sketch"],["backPhoto","Back cover"]];
 let picks=[];
 $("#multiIn").addEventListener("change",async e=>{
   const files=[...e.target.files];e.target.value="";if(!files.length)return;
@@ -976,11 +1011,31 @@ const SAMPLE_SONGS=[
   {t:"When the Roll Is Called Up Yonder",s:"At the Graveside",b:"When the trumpet of the Lord shall sound, and time shall be no more,\nAnd the morning breaks, eternal, bright and fair;\nWhen the saved of earth shall gather over on the other shore,\nAnd the roll is called up yonder, I'll be there.\n\nRefrain:\nWhen the roll is called up yonder,\nWhen the roll is called up yonder,\nWhen the roll is called up yonder,\nWhen the roll is called up yonder, I'll be there.\n\nOn that bright and cloudless morning when the dead in Christ shall rise,\nAnd the glory of His resurrection share;\nWhen His chosen ones shall gather to their home beyond the skies,\nAnd the roll is called up yonder, I'll be there.\n\nLet us labor for the Master from the dawn till setting sun,\nLet us talk of all His wondrous love and care;\nThen when all of life is over, and our work on earth is done,\nAnd the roll is called up yonder, I'll be there."}
 ];
 /* ======================= Preview ======================= */
+// One line per item. A "by" with several names (separated by commas) may wrap, but only between names.
+const names=t=>String(t||"").split(/,\s*/).filter(x=>x.trim()).map((x,i,a)=>`<span class="nb">${esc(x.trim())}${i<a.length-1?",":""}</span>`).join(" ");
 function orderRows(items){
-  return items.map(it=>`<tr><td class="lbl">${ph(it.lbl,"Item")}</td><td class="det">${esc(it.det)}</td><td class="by">${ph(it.by,"Name")}</td></tr>`+
-    (it.w&&it.w.trim()?`<tr class="words"><td colspan="3"><div class="sw">${esc(it.w.trim())}</div></td></tr>`:"")).join("");
+  return items.map(it=>`<div class="orow"><span class="lbl">${ph(it.lbl,"Item")}</span><span class="det">${esc(it.det)}</span><span class="by">${it.by&&it.by.trim()?names(it.by):ph("","Name")}</span></div>`).join("");
 }
 function nameList(t,label){const l=lines(t);return l.length?l.map(esc).join("<br>"):`<span class="ph">[${esc(label)}]</span>`}
+// A verse prints with its reference on a line of its own: "…kept the faith." / 2 TIMOTHY 4:7
+function verseHTML(v,label){
+  if(!v||!String(v).trim()) return ph("",label);
+  const m=String(v).trim().match(/^(["\u201C][\s\S]*["\u201D])\s*[-\u2013\u2014]?\s*(\S[\s\S]*)$/);
+  return m?`${esc(m[1])}<span class="ref">${esc(m[2])}</span>`:esc(v);
+}
+// Text that flows down a page (and onto the next when it has to): one block per paragraph.
+function paraBlocks(txt,label,firstCls=""){
+  if(!txt||!txt.trim()) return [`<div class="para"><span class="ph">[${esc(label)}]</span></div>`];
+  return txt.trim().split(/\n\s*\n/).map((p,i)=>`<div class="para ${i===0?firstCls:""}">${esc(p).replace(/\n/g,"<br>")}</div>`);
+}
+// Song words: one block per verse, so a long song can continue in the next column.
+function songBlocks(title,sub,words,label){
+  const head=`<div class="ht">${ph(title,"Song title")}</div>${sub?`<div class="hs">${esc(sub)}</div>`:""}`;
+  const st=String(words||"").trim()?String(words).trim().split(/\n\s*\n/):null;
+  if(!st) return [`<div class="stz first">${head}<div class="ln"><span class="ph">[${esc(label)}]</span></div></div>`];
+  return st.map((v,i)=>`<div class="stz ${i===0?"first":""}">${i===0?head:""}${v.split("\n").map(l=>`<div class="ln">${esc(l.trim())||"&nbsp;"}</div>`).join("")}</div>`);
+}
+const flowPage=(label,head,blocks,cols,cls="")=>page(label,`${head}<div class="cols c${cols} ${cls}"><div class="col">${blocks.join("")}</div>${cols>1?'<div class="col"></div>'.repeat(cols-1):""}</div>`,"",`data-flow="${cols}" data-cls="${cls}"`);
 let pageNo=0;
 // Original floral corner (drawn here, not copied from any template): roses, buds, leaves, lavender sprigs.
 const FLORA=(()=>{
@@ -997,116 +1052,219 @@ const FLORA=(()=>{
     ${rose(205,55,52,"#c9b2e6","#b597dc","#9c7ccf")}${rose(140,40,34,"#f3d6dc","#ecbfca","#e2a6b5")}
     ${rose(222,130,34,"#fbf3ea","#f1e2d1","#e8d2bb")}${rose(175,100,22,"#d8c6ee","#c7aee6","#b394dc")}
     ${rose(240,200,20,"#f3d6dc","#ecbfca","#e2a6b5")}</svg>`})();
-function page(label,inner,cls=""){label=`Page ${++pageNo} · `+label.replace(/^Page \d+ · /,"");return `<div class="page-wrap"><div class="page-label">${label}</div><div class="page ${cls}"><div class="flora tr">${FLORA}</div><div class="flora bl">${FLORA}</div>${inner}</div></div>`}
+function page(label,inner,cls="",attrs=""){label=label.replace(/^Page \d+ · /,"");return `<div class="page-wrap" data-label="${esc(label)}"><div class="page-label">Page ${++pageNo} · ${esc(label)}</div><div class="page ${cls}" ${attrs}><div class="flora tr">${FLORA}</div><div class="flora bl">${FLORA}</div><div class="fit">${inner}</div></div></div>`}
 
 function coverName(full){
   full=(full||"").trim();
-  if(!full) return `<div class="name script"><span class="ph">[Her full name]</span></div>`;
+  if(!full) return `<div class="name script ol"><span class="ph">[Her full name]</span></div>`;
   const m=full.match(/^((?:Mrs?\.?|Miss|Ms\.?|Mother|Sister|Deaconess|Evangelist|Rev\.?)\s+)?(.*)$/i);
   const honor=(m[1]||"").trim(), w=m[2].split(/\s+/).filter(Boolean);
-  if(w.length<2) return `${honor?`<div class="honor">${esc(honor)}</div>`:""}<div class="first script">${esc(w[0]||honor)}</div>`;
+  if(w.length<2) return `${honor?`<div class="honor">${esc(honor)}</div>`:""}<div class="first script ol">${esc(w[0]||honor)}</div>`;
   const last=w.pop(), first=w.shift();
-  return `${honor?`<div class="honor">${esc(honor)}</div>`:""}<div class="first script">${esc(first)}</div>
-    <div class="rest">${w.map(esc).join(" ")} <span class="last">${esc(last)}</span></div><div class="divider">&#10022; &#10049; &#10022;</div>`;
+  return `${honor?`<div class="honor">${esc(honor)}</div>`:""}<div class="first script ol">${esc(first)}</div>
+    <div class="rest ol">${w.map(esc).join(" ")} <span class="last">${esc(last)}</span></div><div class="divider">&#10022; &#10049; &#10022;</div>`;
 }
 function renderPreview(){
   const w=data.bgWash||"soft";document.body.classList.toggle("wash-soft",w==="soft");document.body.classList.toggle("wash-plain",w==="plain");
   const ws=document.getElementById("washSel");if(ws&&ws.value!==w)ws.value=w;
   const d=data, nm=ph(d.fullName,"Her full name");
   const P=[];pageNo=0;
-  // 1 Cover
-  P.push(page("Page 1 · Front cover",`<div class="cover">
-    <div class="pre">${ph(d.coverTitle,"Cover heading")}</div>
+  // Cover
+  P.push(page("Front cover",`<div class="cover">
+    <div class="pre ol">${ph(d.coverTitle,"Cover heading")}</div>
     ${imgOr(d.coverPhoto,"photo","Cover photo")}
     ${coverName(d.fullName)}
-    ${d.nickname?`<div class="nick">Affectionately known as "${esc(d.nickname)}"</div>`:`<div class="nick"><span class="ph">[Affectionately known as, optional]</span></div>`}
+    ${d.nickname?`<div class="nick ol">Affectionately known as "${esc(d.nickname)}"</div>`:`<div class="nick"><span class="ph">[Affectionately known as, optional]</span></div>`}
     <div class="dates"><div><b>${esc(d.birthLabel||"Sunrise")}</b>${ph(d.birthDate,"Date of birth")}</div><div><b>${esc(d.deathLabel||"Sunset")}</b>${ph(d.deathDate,"Date of passing")}</div></div>
-    <div class="verse">${ph(d.coverVerse,"Verse")}</div>
-    <div class="svc">${ph(d.serviceDate,"Date")} at ${ph(d.serviceTime,"Time")}<br>
-      <b>${ph(d.church,"Church name")}</b><br>${ph(d.churchAddress,"Church address")}${d.viewing?`<br><i>${esc(d.viewing)}</i>`:""}</div>
+    <div class="verse">${verseHTML(d.coverVerse,"Verse")}</div>
+    <div class="svc"><div class="ol">${ph(d.serviceDate,"Date")} at ${ph(d.serviceTime,"Time")}</div>
+      <div class="ol"><b>${ph(d.church,"Church name")}</b></div><div class="ol">${ph(d.churchAddress,"Church address")}</div>${d.viewing?`<div class="ol"><i>${esc(d.viewing)}</i></div>`:""}</div>
   </div>`,"cover-page"));
-  // 2 Order of service
-  P.push(page("Page 2 · Order of Service",`<h2>Order of Service</h2><div class="flourish">&#10022; &#10022; &#10022;</div>
+  // Order of service: a clean list on one page (song words are on the song pages at the back)
+  P.push(page("Order of Service",`<h2 class="ol">Order of Service</h2><div class="flourish">&#10022; &#10022; &#10022;</div>
     <div class="officiants">
       <div><b>Officiating Minister</b>${ph(d.officiating,"Name")}</div>
       <div><b>Moderator</b>${ph(d.moderator,"Name")}</div>
-      <div><b>Musician</b>${ph(d.musician,"Name")}</div>
-      <div><b>Interment</b>${ph(d.interment,"Cemetery")}</div>
     </div>
-    <table class="oos">${orderRows(d.order)}</table>`));
-  // 3 Life sketch
+    <div class="oos">${orderRows(d.order)}</div>`));
+  // Life sketch: flows onto a second page only if it has to
   const ln = `${ph(d.birthDate,"Sunrise")} &nbsp;&#10022;&nbsp; ${ph(d.deathDate,"Sunset")}`;
-  P.push(page("Page 3 · Life Sketch",`<h2>${ph(d.sketchTitle,"Life Sketch")}</h2>
-    <div class="center small" style="margin-bottom:12px">${nm}<br>${ln}</div>
-    <div class="sketch">${imgOr(d.sketchPhoto,"float-photo","Photo")}${paras(d.lifeSketch,"Her life story: birthplace (district, parish), parents, school, faith and church, work, marriage, children, migration, what she loved and what she was known for","dropcap")}</div>`));
-  // 4 Family
+  P.push(flowPage("Life Sketch",`<h2 class="ol">${ph(d.sketchTitle,"Life Sketch")}</h2>
+    <div class="center small" style="margin-bottom:12px">${nm}<br>${ln}</div>`,
+    [imgOr(d.sketchPhoto,"float-photo kwn","Photo"),...paraBlocks(d.lifeSketch,"Her life story: birthplace (district, parish), parents, school, faith and church, work, marriage, children, migration, what she loved and what she was known for","dropcap")],1));
+  // Family, with the family's poem or favorite quotes underneath
   const fam=d.family.map(g=>`<div class="fam-group"><b>${ph(g.grp,"Group")}</b>${nameList(g.names,"Names")}</div>`).join("");
-  P.push(page("Page 4 · Family",`<h2>Treasured Memories</h2><div class="flourish">&#10022; &#10022; &#10022;</div>
+  const poem = (d.poemTitle||d.poemText)?`<div class="boxed" style="margin-top:22px"><div class="ht center">${esc(d.poemTitle)}</div>
+      <div class="poem">${String(d.poemText||"").trim().split("\n").map(l=>`<div>${esc(l.trim())||"&nbsp;"}</div>`).join("")}</div>${d.poemBy?`<div class="center small">${esc(d.poemBy)}</div>`:""}</div>`
+     : `<div class="boxed center" style="margin-top:22px"><span class="ph">[Optional poem or favorite quotes]</span></div>`;
+  P.push(page("Family",`<h2 class="ol">Treasured Memories</h2><div class="flourish">&#10022; &#10022; &#10022;</div>
     <p class="center" style="font-style:italic;margin-top:0">${ph(d.familyIntro,"Opening line")}</p>
     <div class="two-col">${fam}</div>
-    ${d.predeceased?`<h3>Predeceased by</h3><p class="center">${esc(d.predeceased).replace(/\n/g,"<br>")}</p>`:""}`));
-  // Written tributes: one page each (a long one continues onto the next printed page)
-  (d.tributes||[]).forEach((t,i)=>{
-    P.push(page("Tribute",`${i===0&&d.tributesTitle?`<div class="center small" style="letter-spacing:3px;text-transform:uppercase;color:var(--accent)">${esc(d.tributesTitle)}</div>`:""}
-      <h2 class="script trib-title">${ph(t.title,"Tribute title")}</h2>
-      <div class="trib-by">${ph(t.by,"Written by")}</div><div class="flourish">&#10022; &#10022; &#10022;</div>
-      <div class="sketch">${t.img?imgOr(t.img,"float-photo","Photo"):""}${paras(t.text,"Tribute text")}</div>`));
-  });
-  // 5 Gallery
-  const g=d.gallery.length?d.gallery:[{img:"",cap:""}], per=perPage();
-  for(let s0=0;s0<g.length;s0+=per){
-    const tiles=g.slice(s0,s0+per).map((p,j)=>{const i=s0+j,t=galleryTile(i);
-      return `<figure style="grid-column:span ${t.c};grid-row:span ${t.r}">${imgOr(p.img,"tile","Photo "+(i+1))}${p.cap?`<figcaption>${esc(p.cap)}</figcaption>`:""}</figure>`}).join("");
-    P.push(page("Photo Gallery",`<h2>${ph(d.galleryTitle,"Gallery heading")}</h2><div class="flourish">&#10022; &#10022; &#10022;</div>
-      <div class="gallery ${d.galleryLayout==="grid"?"grid":"collage"}">${tiles}</div>`));
+    ${d.predeceased?`<h3>Predeceased by</h3><p class="center" style="margin:0">${esc(d.predeceased).replace(/\n/g,"<br>")}</p>`:""}${poem}`));
+  // Written tributes share a page, each under its own title
+  if((d.tributes||[]).length){
+    const tb=[];
+    d.tributes.forEach(t=>{
+      tb.push(`<div class="trib-head kwn"><h2 class="script trib-title ol">${ph(t.title,"Tribute title")}</h2><div class="trib-by ol">${ph(t.by,"Written by")}</div></div>`);
+      if(t.img) tb.push(imgOr(t.img,"float-photo sm kwn","Photo"));
+      tb.push(...paraBlocks(t.text,"Tribute text"));
+    });
+    P.push(flowPage("Tributes",`${d.tributesTitle?`<div class="trib-kicker">${esc(d.tributesTitle)}</div>`:""}`,tb,1));
   }
-  // 6 Hymns & poem
-  const hy=d.hymns.map(h=>`<div class="hymn"><div class="ht">${ph(h.t,"Hymn title")}</div>${h.s?`<div class="hs">${esc(h.s)}</div>`:""}
-    <div class="hb">${h.b&&h.b.trim()?esc(h.b.trim()):`<span class="ph">[Hymn words]</span>`}</div></div>`).join("");
-  const poem = (d.poemTitle||d.poemText)?`<div class="boxed" style="break-inside:avoid"><div class="ht center" style="font-weight:700;letter-spacing:1px;text-transform:uppercase">${esc(d.poemTitle)}</div>
-      <div style="white-space:pre-wrap;text-align:center;font-style:italic">${esc(d.poemText)}</div>${d.poemBy?`<div class="center small">${esc(d.poemBy)}</div>`:""}</div>`
-     : `<div class="boxed center"><span class="ph">[Optional poem or tribute]</span></div>`;
-  P.push(page("Page 6 · Hymns",`<h2>Hymns of Comfort</h2><div class="flourish">&#10022; &#10022; &#10022;</div><div class="hymns">${hy}</div>${poem}`));
-  // 7 Graveside & bearers
-  P.push(page("Page 7 · Graveside",`<h2>At the Graveside</h2><div class="flourish">&#10022; &#10022; &#10022;</div>
+  // Photo gallery: polaroids, on no more than three pages
+  const g=d.gallery.length?d.gallery:[{img:"",cap:""}], lay=polaLayout(g.length);let gi=0;
+  lay.pages.forEach(rows=>{
+    P.push(page("Photo Gallery",`<h2 class="ol">${ph(d.galleryTitle,"Gallery heading")}</h2><div class="flourish">&#10022; &#10022; &#10022;</div>
+      <div class="polas" style="--pw:${lay.pw.toFixed(3)}in;--pg:${POLA_GAP}in;--ph:${lay.pages.length>1?POLA_H-.4:0}in">${rows.map(cnt=>`<div class="pola-row">${g.slice(gi,gi+=cnt).map((p,j)=>{const i=gi-cnt+j;
+        return `<figure class="pola" style="transform:rotate(${POLA_TILT[i%POLA_TILT.length]}deg)">${imgOr(p.img,"tile","Photo "+(i+1))}<figcaption>${esc(p.cap)}</figcaption></figure>`}).join("")}</div>`).join("")}</div>`));
+  });
+  // Graveside & bearers
+  const chor=(d.choruses||[]).filter(c=>(c.t||"").trim());
+  P.push(page("Graveside",`<h2 class="ol">At the Graveside</h2><div class="flourish">&#10022; &#10022; &#10022;</div>
     <p class="center" style="font-style:italic;margin-top:0">${esc(d.graveIntro)}<br><b>${ph(d.interment,"Cemetery")}</b>, ${ph(d.intermentAddress,"Location")}</p>
-    <table class="oos">${orderRows(d.graveside)}</table>
-    ${(d.choruses||[]).some(c=>c.t||c.b)?`<h3>Choruses</h3><div class="hymns">${d.choruses.filter(c=>c.t||c.b).map(c=>`<div class="hymn"><div class="ht">${esc(c.t)}</div><div class="hb">${c.b&&c.b.trim()?esc(c.b.trim()):`<span class="ph">[Chorus words]</span>`}</div></div>`).join("")}</div>`:""}
-    <div class="two-col" style="margin-top:22px;columns:${d.pallbearers2?4:3}">
+    <div class="oos">${orderRows(d.graveside)}</div>
+    ${chor.length?`<h3>Choruses</h3><p class="chor-list">${chor.map(c=>`<span class="nb">${esc(c.t.trim())}</span>`).join(" <i>&#10022;</i> ")}</p>`:""}
+    <div class="bearers">
       <div class="fam-group"><b>Pallbearers${d.pallbearers2?" (Church to Hearse)":""}</b>${nameList(d.pallbearers,"Names")}</div>
       ${d.pallbearers2?`<div class="fam-group"><b>Pallbearers (Hearse to Graveside)</b>${nameList(d.pallbearers2,"Names")}</div>`:""}
       <div class="fam-group"><b>Flower Bearers</b>${nameList(d.flowerBearers,"Names")}</div>
       <div class="fam-group"><b>Ushers</b>${nameList(d.ushers,"Names")}</div>
     </div>`));
-  // 8 Back
+  // Song words, at the back: songs typed under Order of Service / Graveside lines, the Songs list, then choruses
+  const sb=[];
+  const withWords=list=>(list||[]).filter(it=>it.w&&it.w.trim()).forEach(it=>sb.push(...songBlocks(it.det||it.lbl,it.det?it.lbl:"",it.w)));
+  withWords(d.order);
+  (d.hymns||[]).forEach(h=>sb.push(...songBlocks(h.t,h.s,h.b,"Song words")));
+  withWords(d.graveside);
+  (d.choruses||[]).filter(c=>c.b&&c.b.trim()).forEach(c=>sb.push(...songBlocks(c.t,"Graveside chorus",c.b)));
+  if(sb.length) P.push(flowPage("Songs",`<h2 class="ol">Songs of Comfort</h2><div class="flourish">&#10022; &#10022; &#10022;</div>`,sb,2,"songs"));
+  // Back cover
   const ack=(d.ackText||"").replace("[Name]", d.fullName||"[Name]");
-  P.push(page("Page 8 · Back cover",`<div class="back">
-    <h2>Acknowledgement</h2><div class="flourish">&#10022; &#10022; &#10022;</div>
+  const bsrc=src(d.backPhoto);
+  P.push(page("Back cover",`<div class="back">
+    <h2 class="ol">Acknowledgement</h2><div class="flourish">&#10022; &#10022; &#10022;</div>
     <div class="ack">${paras(ack,"Thank-you message")}<p style="font-style:italic">${ph(d.ackFrom,"Signed")}</p></div>
     ${d.repast?`<div class="boxed"><b style="color:var(--accent);letter-spacing:1.5px;text-transform:uppercase;font-size:11pt">Repast</b><br>${esc(d.repast).replace(/\n/g,"<br>")}</div>`:`<div class="boxed"><span class="ph">[Repast details, optional]</span></div>`}
-    ${imgOr(d.backPhoto,"bphoto","Back photo")}
-    <div class="verse" style="font-style:italic;max-width:5.6in">${ph(d.backVerse,"Closing verse")}</div>
+    ${bsrc?`<div class="bphoto frame"><img src="${cutout(bsrc)}" style="${adjStyle(d.backPhoto)}" alt=""></div>`:imgOr(d.backPhoto,"bphoto","Back photo")}
+    <div class="verse" style="font-style:italic;max-width:6in">${verseHTML(d.backVerse,"Closing verse")}</div>
     <div class="script" style="font-size:30pt;color:var(--accent);margin-top:8px">Forever in our hearts</div>
     <div class="credit">${d.funeralHome?`Arrangements by ${esc(d.funeralHome)}`:`<span class="ph">[Funeral home]</span>`}</div>
   </div>`));
   $("#pages").innerHTML=P.join("");
-  fitPreview();snapPages();
+  fitPreview();layoutPages();
 }
+/* ======================= Fitting pages =======================
+   After the pages are drawn, three things make them print cleanly:
+   1. Titles and service lines marked "ol" (one line) shrink a little if they would wrap.
+   2. Flowing sections (life sketch, tributes, songs) are sized to fill as few sheets as they need,
+      a paragraph or verse at a time, so nothing is cut off at the bottom of a sheet.
+   3. Every other page is scaled down just enough to stay on one sheet. */
+const SHEET_LIMIT=10.3;    // inches from the top of the sheet that content may reach (the sheet's bottom margin is .65in)
+const FLOW_MIN=.75, PAGE_MIN=.6;
+const fitBox=pg=>pg.querySelector(":scope>.fit");
+const inchBottom=(pg,el)=>{const a=pg.getBoundingClientRect(),b=el.getBoundingClientRect();return (b.bottom-a.top)/a.width*8.5};
+function fitLines(){
+  document.querySelectorAll("#pages .oos").forEach(o=>{
+    o.style.fontSize="";o.style.removeProperty("--lw");
+    let w=0;o.querySelectorAll(".lbl").forEach(l=>w=Math.max(w,l.scrollWidth));if(w)o.style.setProperty("--lw",(w+2)+"px");
+    let size=parseFloat(getComputedStyle(o).fontSize),n=0;const rows=[...o.querySelectorAll(".orow")];
+    while(n++<30&&rows.some(r=>r.scrollWidth>r.clientWidth+1)){
+      size*=.96;o.style.fontSize=size+"px";o.style.removeProperty("--lw");
+      w=0;o.querySelectorAll(".lbl").forEach(l=>w=Math.max(w,l.scrollWidth));o.style.setProperty("--lw",(w+2)+"px");
+    }
+  });
+  document.querySelectorAll("#pages .ol").forEach(el=>{
+    el.style.fontSize="";let size=parseFloat(getComputedStyle(el).fontSize),n=0;
+    while(n++<40&&el.scrollWidth>el.clientWidth+1){size*=.96;el.style.fontSize=size+"px"}
+  });
+}
+function fitOnePage(pg){
+  const f=fitBox(pg);f.style.zoom="";
+  if(inchBottom(pg,f)<=SHEET_LIMIT) return;
+  let lo=PAGE_MIN,hi=1;
+  for(let i=0;i<7;i++){const m=(lo+hi)/2;f.style.zoom=m;if(inchBottom(pg,f)<=SHEET_LIMIT)lo=m;else hi=m}
+  f.style.zoom=lo.toFixed(3);
+}
+let flowSeq=0;
+function layoutFlow(first){
+  const wrap=first.parentElement,nCols=+first.dataset.flow,id=wrap.dataset.flowId||(wrap.dataset.flowId="f"+(++flowSeq));
+  const conts=()=>[...document.querySelectorAll(`#pages .page-wrap[data-cont="${id}"]`)];
+  const blocks=[first,...conts().map(w=>w.querySelector(".page"))].flatMap(pg=>[...pg.querySelectorAll(".col>*")]);
+  const newPage=after=>{const w=document.createElement("div");w.className="page-wrap";w.dataset.cont=id;w.dataset.label=wrap.dataset.label+" (continued)";
+    w.innerHTML=`<div class="page-label"></div><div class="page"><div class="flora tr">${FLORA}</div><div class="flora bl">${FLORA}</div><div class="fit"><div class="cols c${nCols} ${first.dataset.cls||""}">${'<div class="col"></div>'.repeat(nCols)}</div></div></div>`;
+    after.after(w);return w};
+  const run=z=>{
+    conts().forEach(w=>w.remove());
+    let lastWrap=wrap,pg=first,cols=[...pg.querySelectorAll(".col")],ci=0,start=0,count=1;
+    cols.forEach(c=>c.replaceChildren());fitBox(pg).style.zoom=z;
+    for(let i=0;i<blocks.length;i++){
+      cols[ci].appendChild(blocks[i]);
+      if(i>start&&inchBottom(pg,cols[ci])>SHEET_LIMIT){
+        let sp=i;while(sp-1>start&&blocks[sp-1].classList.contains("kwn"))sp--;   // keep a heading or photo with what follows
+        if(++ci>=nCols){lastWrap=newPage(lastWrap);pg=lastWrap.querySelector(".page");fitBox(pg).style.zoom=z;cols=[...pg.querySelectorAll(".col")];ci=0;count++}
+        for(let k=sp;k<=i;k++)cols[ci].appendChild(blocks[k]);
+        start=sp;
+      }
+    }
+    return count;
+  };
+  const need=run(FLOW_MIN);
+  if(run(1)===need) return;
+  let lo=FLOW_MIN,hi=1;                      // largest text size that still takes the fewest sheets
+  for(let i=0;i<6;i++){const m=(lo+hi)/2;if(run(m)===need)lo=m;else hi=m}
+  run(+lo.toFixed(3));
+}
+function layoutPages(){
+  if(!$("#pages").firstElementChild||!$(".preview").clientWidth) return;   // nothing to measure while the preview is hidden (phone, "Fill in details" tab)
+  fitLines();
+  document.querySelectorAll("#pages .page").forEach(pg=>{ if(pg.dataset.flow) layoutFlow(pg); else if(!pg.parentElement.dataset.cont) fitOnePage(pg) });
+  document.querySelectorAll("#pages .page-wrap").forEach((w,i)=>{w.querySelector(".page-label").textContent=`Page ${i+1} · ${w.dataset.label||""}`});
+  snapPages();
+}
+// Turn a cut-out photo's plain black background clear, so the page color shows behind the person.
+// Only photos whose edges are almost all black are touched; any other photo is used as it is.
+const CUT={};let cutTimer=null;
+function cutout(url){
+  const c=CUT[url];
+  if(c===undefined){CUT[url]="";makeCutout(url).then(r=>{CUT[url]=r||url;if(r){clearTimeout(cutTimer);cutTimer=setTimeout(renderPreview,60)}}).catch(()=>{CUT[url]=url})}
+  return c||url;
+}
+function makeCutout(url){return new Promise(res=>{
+  const im=new Image();im.onerror=()=>res(null);
+  im.onload=()=>{try{
+    const k=Math.min(1,1400/Math.max(im.width,im.height)),w=Math.round(im.width*k),h=Math.round(im.height*k);
+    const c=document.createElement("canvas");c.width=w;c.height=h;const g=c.getContext("2d");g.drawImage(im,0,0,w,h);
+    const id=g.getImageData(0,0,w,h),px=id.data,T=30,dark=i=>Math.max(px[i*4],px[i*4+1],px[i*4+2])<=T;
+    const edge=[];for(let x=0;x<w;x++)edge.push(x,(h-1)*w+x);for(let y=0;y<h;y++)edge.push(y*w,y*w+w-1);
+    if(edge.filter(dark).length<edge.length*.85) return res(null);
+    const bg=new Uint8Array(w*h),st=[];
+    for(const i of edge) if(dark(i)&&!bg[i]){bg[i]=1;st.push(i)}
+    while(st.length){const i=st.pop(),x=i%w;
+      for(const j of [i-w,i+w,x>0?i-1:-1,x<w-1?i+1:-1]) if(j>=0&&j<w*h&&!bg[j]&&dark(j)){bg[j]=1;st.push(j)}}
+    for(let i=0;i<w*h;i++){
+      if(bg[i]){px[i*4+3]=0;continue}
+      const x=i%w;                                  // soften the outline: darker edge pixels fade more
+      if((i>=w&&bg[i-w])||(i<w*h-w&&bg[i+w])||(x>0&&bg[i-1])||(x<w-1&&bg[i+1])){
+        const m=Math.max(px[i*4],px[i*4+1],px[i*4+2]);px[i*4+3]=Math.max(0,Math.min(255,Math.round((m-T)*255/(75-T))))}
+    }
+    g.putImageData(id,0,0);res(c.toDataURL("image/png"));
+  }catch(e){res(null)}};
+  im.src=url;
+})}
 // A page with more content than fits grows to a whole number of Letter pages, so the
 // overflow prints on a full page with the background and frame instead of a bare sheet.
 function snapPages(){
   document.querySelectorAll(".page").forEach(el=>{
     el.style.minHeight="";
     // Measure the real content only (the corner flowers hang past the edge on purpose).
-    let bottom=0;
-    for(const c of el.children){ if(c.classList.contains("flora")) continue; bottom=Math.max(bottom,c.offsetTop+c.offsetHeight) }
-    const inches=bottom/el.clientWidth*8.5+0.6;
+    const inches=inchBottom(el,fitBox(el))+0.3;
     const n=Math.max(1,Math.ceil(inches/11-0.02));
+    el.style.height=n>1?"auto":"";
     if(n>1) el.style.minHeight=(n*11)+"in";
   });
 }
-window.addEventListener("beforeprint",snapPages);
-if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>snapPages());
+window.addEventListener("beforeprint",layoutPages);
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>layoutPages());
 function fitPreview(){
   const pv=$(".preview"); if(!pv.clientWidth) return;
   const w=Math.min(pv.clientWidth, window.innerWidth)-20, pageW=8.5*96+8;
@@ -1118,7 +1276,7 @@ window.addEventListener("resize",fitPreview);
 function setThemeClass(t){document.body.className=document.body.className.replace(/theme-\w+/,"theme-"+t);$("#themeSel").value=t}
 function setTheme(t){data.theme=t;setThemeClass(t);save()}
 function setView(v){document.body.classList.toggle("view-edit",v==="edit");document.body.classList.toggle("view-preview",v==="preview");
-  $("#tabEdit").classList.toggle("on",v==="edit");$("#tabPrev").classList.toggle("on",v==="preview");if(v==="preview")fitPreview();window.scrollTo(0,0)}
+  $("#tabEdit").classList.toggle("on",v==="edit");$("#tabPrev").classList.toggle("on",v==="preview");if(v==="preview"){fitPreview();layoutPages()}window.scrollTo(0,0)}
 async function exportData(){
   setStatus("Preparing backup...");
   const copy=structuredClone(data), real=data;
