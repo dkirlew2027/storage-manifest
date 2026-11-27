@@ -1360,6 +1360,33 @@ function importData(inp){
 }
 function resetAll(){if(!confirm("This clears the program for the WHOLE family and starts from the blank template. Continue?"))return;data=structuredClone(DEFAULTS);openState={};renderForm();renderPreview();setTheme("ivory");save()}
 
+/* ======================= Staying up to date =======================
+   Browsers may keep showing a saved copy of this page for a while after it changes, and a tab left
+   open never reloads on its own. So the page checks now and then whether a newer version is published.
+   If one is, it reloads by itself when nothing is waiting to be saved and nobody is typing;
+   otherwise it shows an "Update now" button. BUILD changes with every published version. */
+const BUILD="2026-11-27-7";
+let updateReady=false;
+async function getLatest(){try{await fetch(location.pathname,{cache:"reload"})}catch(e){}location.reload()}
+async function checkForUpdate(){
+  if(updateReady) return;
+  try{
+    const t=await (await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"})).text();
+    const m=t.match(/const BUILD="([^"]+)"/);
+    if(!m||m[1]===BUILD) return;
+    updateReady=true;
+    const a=document.activeElement,typing=a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName);
+    const modal=[...document.querySelectorAll(".modal")].some(x=>!x.hidden);
+    // Reload by itself only once per new version, in case the saved copy is slow to catch up.
+    let tried="";try{tried=sessionStorage.getItem("tpUpdateTried")||"";sessionStorage.setItem("tpUpdateTried",m[1])}catch(e){tried=m[1]}
+    if(tried!==m[1]&&!dirtyKeys().length&&!pendingImg.length&&!typing&&!modal) return getLatest();
+    const b=document.createElement("button");b.className="btn primary";b.textContent="Update now (a newer version of this page is ready)";
+    b.style.cssText="margin-top:8px;width:100%";b.onclick=getLatest;$(".toolbar").appendChild(b);
+  }catch(e){}
+}
+setTimeout(checkForUpdate,4000);setInterval(checkForUpdate,5*60000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkForUpdate()});
+
 /* ======================= Start ======================= */
 (async()=>{
   await openDB();const saved=await dbGet();
