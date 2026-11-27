@@ -151,13 +151,17 @@ body:is(.theme-garden,.theme-plum) .cover .pre{letter-spacing:5px;font-weight:60
 .orow .lbl{font-weight:700;white-space:nowrap;color:var(--deep)}
 .orow .det{font-style:italic;white-space:nowrap}
 .orow .by{text-align:right}
+.orow .by.box{display:grid;grid-template-columns:auto auto;justify-content:end;column-gap:.32in;row-gap:1px;white-space:nowrap}
+.orow .by.box>span:nth-child(odd){text-align:left}
 .page h2.sub{font-size:19pt;margin:20px 0 2px}
 .gs-intro{font-style:italic;margin:0 0 8px;font-size:13pt}
 .chor-list{text-align:center;font-style:italic;margin:10px 0 0;line-height:1.5;font-size:13pt}
 .chor-list b{display:block;font-style:normal;color:var(--accent);font-size:9.5pt;text-transform:uppercase;letter-spacing:1.5px}
 .chor-list i{color:var(--accent);font-style:normal;padding:0 7px;font-size:.7em}
-.bearers{display:flex;flex-wrap:wrap;justify-content:space-evenly;gap:10px 30px;margin-top:22px;font-size:13.5pt;white-space:nowrap}
+/* Pallbearers and helpers: each group is centered under its heading; four or more names go two across. */
+.bearers{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:12px 56px;margin-top:20px;font-size:13.5pt;white-space:nowrap;text-align:center}
 .bearers .fam-group{margin:0}
+.bearers .two{display:grid;grid-template-columns:1fr 1fr;column-gap:.5in}
 /* written tributes share a page */
 .trib-head{clear:both;text-align:center;padding-top:10px}
 .col>.trib-head:first-child{padding-top:0}
@@ -194,7 +198,7 @@ body:is(.theme-garden,.theme-plum) .cover .pre{letter-spacing:5px;font-weight:60
 .polas.st-line .string{position:absolute;left:-.36in;right:-.36in;top:0;width:calc(100% + .72in);height:.5in;overflow:visible;pointer-events:none}
 .polas.st-line .string path{fill:none;stroke:#4a4150;stroke-width:1.6;vector-effect:non-scaling-stroke;stroke-linecap:round}
 .polas.st-line .pola{margin-top:var(--dy,0in);transform-origin:50% 0}
-.pin{position:absolute;left:50%;top:-.17in;width:.1in;height:.4in;margin-left:-.05in;border-radius:1.5px;z-index:2;transform:rotate(var(--pr,0deg));
+.pin{position:absolute;left:50%;top:-.17in;width:.075in;height:.25in;margin-left:-.0375in;border-radius:1.5px;z-index:2;transform:rotate(var(--pr,0deg));
   background:linear-gradient(90deg,#b98f58,#e6c896 38%,#d9b680 62%,#b0834d);box-shadow:0 1px 2px rgba(40,20,50,.35)}
 .pin::before{content:"";position:absolute;left:46%;width:8%;top:0;bottom:42%;background:rgba(90,60,25,.45)}
 .pin::after{content:"";position:absolute;left:-8%;right:-8%;top:40%;height:9%;border-radius:1px;background:linear-gradient(#9a9aa0,#6f6f76)}
@@ -396,7 +400,7 @@ const DEFAULTS = {
     {t:"", s:"Recessional Hymn", b:""}
   ],
   poemTitle:"", poemText:"", poemBy:"",
-  pallbearers:"", pallbearers2:"", flowerBearers:"", ushers:"",
+  pallbearers:"", pallbearers2:"", flowerBearers:"", ushers:"", pallbearersTitle:"Pallbearers", helpers:[],
   birthLabel:"Sunrise", deathLabel:"Sunset", viewing:"",
   tributesTitle:"Tributes",
   tributes:[{title:"Tribute to Mom", by:"", img:"", text:""}],
@@ -447,11 +451,12 @@ const SECTIONS = [
    after:[["poemTitle","Poem or quotes title","optional, printed on the Family page"],["poemText","Poem or quotes text","Use an original family poem or one you have permission to print",true],["poemBy","Written by","optional"]]},
   {title:"Graveside Choruses", page:"Titles under the graveside order, words at the back", list:"choruses"},
   {title:"Pallbearers & Helpers", page:"Family page", fields:[
-    ["pallbearers","Pallbearers (church to hearse)","one name per line, e.g. Christopher Ellis (Son)",true],
+    ["pallbearersTitle","Heading for the pallbearers","e.g. Pallbearers, Casket Bearers"],
+    ["pallbearers","Pallbearers (church to hearse)","one name per line, e.g. Christopher Ellis (Son). Four or more names print two across.",true],
     ["pallbearers2","Pallbearers (hearse to graveside)","optional, one name per line",true],
-    ["flowerBearers","Flower bearers","one name per line",true],
-    ["ushers","Ushers","one name per line",true]
-  ]},
+    ["flowerBearers","Flower bearers","optional: leave empty to leave them out of the program",true],
+    ["ushers","Ushers","optional: leave empty to leave them out of the program",true]
+  ], list:"helpers"},
   {title:"Back cover", page:"Last page", fields:[
     ["ackText","Acknowledgement","",true,"tall"],["ackFrom","Signed","e.g. The Brown Family"],
     ["repast","Repast / gathering after","e.g. All are invited to the family home in ... after interment",true],
@@ -464,6 +469,7 @@ const LIST_DEF = {
   order:{label:"service item", cols:[["lbl","Item"],["det","Detail (song title, scripture)"],["by","Led by / name",true],["w","Song words (optional, printed on the song pages at the back)",true,"ta"]], blank:{lbl:"",det:"",by:"",w:""}},
   graveside:{label:"graveside item", cols:[["lbl","Item"],["det","Detail"],["by","Led by",true],["w","Song words (optional, printed on the song pages at the back)",true,"ta"]], blank:{lbl:"",det:"",by:"",w:""}},
   tributes:{label:"written tribute", cols:[["title","Title (e.g. Husband, Tribute to Mom)"],["by","Written by"],["img","Photo of the writer (optional)",true,"img"],["text","Tribute text (blank line between paragraphs)",true,"ta"]], blank:{title:"",by:"",img:"",text:""}},
+  helpers:{label:"helper group", cols:[["title","Heading (e.g. Honorary Pallbearers, Readers)",true],["names","Names, one per line",true,"ta"]], blank:{title:"",names:""}},
   choruses:{label:"chorus", cols:[["t","Chorus title",true],["b","Words",true,"ta"]], blank:{t:"",b:""}},
   family:{label:"family group", cols:[["grp","Group (e.g. Children)"],["names","Names, one per line",true,"ta"]], blank:{grp:"",names:""}},
   gallery:{label:"photo", cols:[["img","Photo",true,"img"],["cap","Caption",true]], blank:{img:"",cap:""}},
@@ -951,7 +957,7 @@ function fieldHTML([key,label,hint,multi,kind],val,path){
 }
 function listHTML(key){
   const def=LIST_DEF[key];
-  const items=data[key].map((it,i)=>{
+  const items=(data[key]||(data[key]=[])).map((it,i)=>{
     const cells=def.cols.map(([k,label,full,kind])=>{
       const p=`${key}.${i}.${k}`;
       if(kind==="img") return `<div class="full imgbox">${thumb(it[k])}
@@ -1053,10 +1059,13 @@ const SAMPLE_SONGS=[
   {t:"When the Roll Is Called Up Yonder",s:"At the Graveside",b:"When the trumpet of the Lord shall sound, and time shall be no more,\nAnd the morning breaks, eternal, bright and fair;\nWhen the saved of earth shall gather over on the other shore,\nAnd the roll is called up yonder, I'll be there.\n\nRefrain:\nWhen the roll is called up yonder,\nWhen the roll is called up yonder,\nWhen the roll is called up yonder,\nWhen the roll is called up yonder, I'll be there.\n\nOn that bright and cloudless morning when the dead in Christ shall rise,\nAnd the glory of His resurrection share;\nWhen His chosen ones shall gather to their home beyond the skies,\nAnd the roll is called up yonder, I'll be there.\n\nLet us labor for the Master from the dawn till setting sun,\nLet us talk of all His wondrous love and care;\nThen when all of life is over, and our work on earth is done,\nAnd the roll is called up yonder, I'll be there."}
 ];
 /* ======================= Preview ======================= */
-// One line per item. A "by" with several names (separated by commas) may wrap, but only between names.
-const names=t=>String(t||"").split(/,\s*/).filter(x=>x.trim()).map((x,i,a)=>`<span class="nb">${esc(x.trim())}${i<a.length-1?",":""}</span>`).join(" ");
+// One line per item. Names in "by" are separated by commas: two names stay on the line,
+// three or more are set two across in a small box (first and second, then third and fourth below them).
 function orderRows(items){
-  return items.map(it=>`<div class="orow"><span class="lbl">${ph(it.lbl,"Item")}</span><span class="det">${esc(it.det)}</span><span class="by">${it.by&&it.by.trim()?names(it.by):ph("","Name")}</span></div>`).join("");
+  return items.map(it=>{
+    const n=String(it.by||"").split(/,\s*/).map(x=>x.trim()).filter(Boolean),box=n.length>2;
+    const by=!n.length?ph("","Name"):box?n.map(x=>`<span>${esc(x)}</span>`).join(""):n.map((x,i)=>`<span class="nb">${esc(x)}${i<n.length-1?",":""}</span>`).join(" ");
+    return `<div class="orow"><span class="lbl">${ph(it.lbl,"Item")}</span><span class="det">${esc(it.det)}</span><span class="by ${box?"box":""}">${by}</span></div>`}).join("");
 }
 function nameList(t,label){const l=lines(t);return l.length?l.map(esc).join("<br>"):`<span class="ph">[${esc(label)}]</span>`}
 // A verse prints with its reference on a line of its own: "…kept the faith." / 2 TIMOTHY 4:7
@@ -1154,16 +1163,21 @@ function renderPreview(){
   const poem = (d.poemTitle||d.poemText)?`<div class="boxed" style="margin-top:22px"><div class="ht center">${esc(d.poemTitle)}</div>
       <div class="poem">${String(d.poemText||"").trim().split("\n").map(l=>`<div>${esc(l.trim())||"&nbsp;"}</div>`).join("")}</div>${d.poemBy?`<div class="center small">${esc(d.poemBy)}</div>`:""}</div>`
      : `<div class="boxed center" style="margin-top:22px"><span class="ph">[Optional poem or favorite quotes]</span></div>`;
+  // Pallbearers and helpers: only groups with names are printed (the pallbearers show a reminder until filled in)
+  const pt=(d.pallbearersTitle||"").trim()||"Pallbearers", has=t=>lines(t).length>0;
+  const bgroup=(title,t)=>{const l=lines(t);return `<div class="fam-group"><b>${esc(title)}</b>${l.length>3?`<div class="two">${l.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:nameList(t,"Names")}</div>`};
+  const bearers=[
+    (has(d.pallbearers)||!has(d.pallbearers2))?bgroup(pt+(has(d.pallbearers2)?" (Church to Hearse)":""),d.pallbearers):"",
+    has(d.pallbearers2)?bgroup(pt+" (Hearse to Graveside)",d.pallbearers2):"",
+    has(d.flowerBearers)?bgroup("Flower Bearers",d.flowerBearers):"",
+    has(d.ushers)?bgroup("Ushers",d.ushers):"",
+    ...(d.helpers||[]).filter(h=>has(h.names)).map(h=>bgroup((h.title||"").trim()||"Helpers",h.names))
+  ].join("");
   P.push(page("Family",`<h2 class="ol">Treasured Memories</h2><div class="flourish">&#10022; &#10022; &#10022;</div>
     <p class="center" style="font-style:italic;margin-top:0">${ph(d.familyIntro,"Opening line")}</p>
     <div class="two-col">${fam}</div>
     ${d.predeceased?`<h3>Predeceased by</h3><p class="center" style="margin:0">${esc(d.predeceased).replace(/\n/g,"<br>")}</p>`:""}
-    <div class="bearers">
-      <div class="fam-group"><b>Pallbearers${d.pallbearers2?" (Church to Hearse)":""}</b>${nameList(d.pallbearers,"Names")}</div>
-      ${d.pallbearers2?`<div class="fam-group"><b>Pallbearers (Hearse to Graveside)</b>${nameList(d.pallbearers2,"Names")}</div>`:""}
-      <div class="fam-group"><b>Flower Bearers</b>${nameList(d.flowerBearers,"Names")}</div>
-      <div class="fam-group"><b>Ushers</b>${nameList(d.ushers,"Names")}</div>
-    </div>${poem}`));
+    <div class="bearers">${bearers}</div>${poem}`));
   // Written tributes share a page, each under its own title
   if((d.tributes||[]).length){
     const tb=[];
