@@ -203,6 +203,7 @@ body:is(.theme-garden,.theme-plum) .cover .pre{letter-spacing:5px;font-weight:60
   transform:rotate(var(--pr,0deg));background:rgba(219,168,168,.86);box-shadow:0 1px 1.5px rgba(40,20,50,.16)}
 .songs{font-size:12pt;line-height:1.28}
 .stz{margin:0 0 9px}
+.stz.part{margin-bottom:0}
 .stz.first{padding-top:6px}
 .col>.stz.first:first-child{padding-top:0}
 .stz .ht{font-weight:700;color:var(--deep);text-transform:uppercase;letter-spacing:1px;font-size:.98em;margin-bottom:1px}
@@ -1070,11 +1071,21 @@ function paraBlocks(txt,label,firstCls=""){
   return txt.trim().split(/\n\s*\n/).map((p,i)=>`<div class="para ${i===0?firstCls:""}">${esc(p).replace(/\n/g,"<br>")}</div>`);
 }
 // Song words: one block per verse, so a long song can continue in the next column.
+// A verse longer than 8 lines (words pasted with no blank lines between verses) is cut into
+// 6-line pieces that sit together with no gap, so it can also carry on in the next column.
 function songBlocks(title,sub,words,label){
   const head=`<div class="ht">${ph(title,"Song title")}</div>${sub?`<div class="hs">${esc(sub)}</div>`:""}`;
   const st=String(words||"").trim()?String(words).trim().split(/\n\s*\n/):null;
   if(!st) return [`<div class="stz first">${head}<div class="ln"><span class="ph">[${esc(label)}]</span></div></div>`];
-  return st.map((v,i)=>`<div class="stz ${i===0?"first":""}">${i===0?head:""}${v.split("\n").map(l=>`<div class="ln">${esc(l.trim())||"&nbsp;"}</div>`).join("")}</div>`);
+  const out=[];
+  st.forEach((v,i)=>{
+    const ls=v.split("\n"),size=ls.length>8?6:ls.length;
+    for(let k=0;k<ls.length;k+=size){
+      const last=k+size>=ls.length;
+      out.push(`<div class="stz ${i===0&&k===0?"first":""} ${last?"":"part"}">${i===0&&k===0?head:""}${ls.slice(k,k+size).map(l=>`<div class="ln">${esc(l.trim())||"&nbsp;"}</div>`).join("")}</div>`);
+    }
+  });
+  return out;
 }
 const flowPage=(label,head,blocks,cols,cls="")=>page(label,`${head}<div class="cols c${cols} ${cls}"><div class="col">${blocks.join("")}</div>${cols>1?'<div class="col"></div>'.repeat(cols-1):""}</div>`,"",`data-flow="${cols}" data-cls="${cls}"`);
 let pageNo=0;
