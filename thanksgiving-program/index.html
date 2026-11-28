@@ -178,6 +178,7 @@ body:is(.theme-garden,.theme-plum) .cover .pre{letter-spacing:5px;font-weight:60
 .para{margin:0 0 10px;text-align:justify}
 .float-photo{float:right;clear:right;width:2.6in;height:3.2in;object-fit:cover;margin:4px 0 10px 18px;border:3px solid var(--paper);box-shadow:0 0 0 1.5px var(--accent);background:var(--soft)}
 .float-photo.sm{width:1.9in;height:2.35in}
+.float-photo.wide{width:3.5in;height:2.24in;margin:4px 6px 12px 22px}
 .float-photo.photo-empty{display:grid}
 .dropcap::first-letter{float:left;font-size:46pt;line-height:.85;padding:4px 6px 0 0;color:var(--accent);font-weight:700}
 /* family */
@@ -255,6 +256,7 @@ body.look-bold .trib-kicker{font-size:17pt;padding:5px 12px 4px;margin-bottom:6p
 body.look-bold .col>.trib-head:first-child{padding-top:0}
 body.look-bold .back h2{align-self:stretch}
 body.look-bold .float-photo:not(.sm){width:3.15in;height:3.9in;margin:6px 8px 16px 26px;border:0;box-shadow:0 0 0 1.5px var(--accent),0 0 0 6px var(--paper),0 0 0 7.5px var(--accent)}
+body.look-bold .float-photo.wide:not(.sm){width:3.5in;height:2.24in;margin:6px 8px 14px 24px}
 body.look-bold .page>.pfoot{position:absolute;left:0;right:0;bottom:.41in;text-align:center;font-size:9pt;font-weight:600;letter-spacing:2.4px;text-transform:uppercase;color:color-mix(in srgb,var(--accent) 80%,var(--deep));white-space:nowrap}
 /* ---------- Page edge (the "edge" switch): the gold frame gets a light side and a dark side, a soft shadow,
    and a slightly deeper margin, so the inner sheet looks raised. Works with either look and any color theme. ---------- */
@@ -438,6 +440,7 @@ const DEFAULTS = {
   sketchTitle:"Life Sketch",
   lifeSketch:"",
   sketchPhoto:"",
+  sketchPhoto2:"",         // optional wide photo at the top of the story's second page
   familyIntro:"She leaves to cherish her memory:",
   family:[
     {grp:"Children", names:"Millicent\nDavid N. Kirlew\nMarjorie\nSharon"},
@@ -501,7 +504,8 @@ const SECTIONS = [
   {title:"Life Sketch (Obituary)", page:"Life Sketch", fields:[
     ["sketchTitle","Page heading","e.g. Life Sketch, Obituary, Reflections"],
     ["lifeSketch","Her story","Leave a blank line between paragraphs. Where she was born (district and parish), her parents, school, church, work, marriage, children, migration, what she was known for.",true,"tall"],
-    ["sketchPhoto","Photo beside the story","",false,"img"]
+    ["sketchPhoto","Photo beside the story","",false,"img"],
+    ["sketchPhoto2","Second photo (wide, top of the story's second page; optional)","",false,"img"]
   ]},
   {title:"Family", page:"Family page", fields:[["familyIntro","Opening line","e.g. She leaves to cherish her memory / Left to mourn"]], list:"family",
    after:[["predeceased","Predeceased by","optional, e.g. her husband, a son",true]]},
@@ -691,7 +695,7 @@ async function loadImg(id){
   })();
 }
 function imagePaths(){
-  const p=["coverPhoto","sketchPhoto","backPhoto"];
+  const p=["coverPhoto","sketchPhoto","sketchPhoto2","backPhoto"];
   (data.gallery||[]).forEach((_,i)=>p.push("gallery."+i+".img"));
   (data.tributes||[]).forEach((_,i)=>p.push("tributes."+i+".img"));
   return p;
@@ -801,7 +805,7 @@ function mergeFolderIntoProgram(){
     const n=data.gallery.length;
     data.gallery=data.gallery.filter(g=>!(g.img||"").startsWith("file:")||ok(g.img));
     if(data.gallery.length!==n) changed=true;
-    const used=new Set([...data.gallery.map(g=>g.img),data.coverPhoto,data.sketchPhoto,data.backPhoto,...(data.tributes||[]).map(t=>t.img)]);
+    const used=new Set([...data.gallery.map(g=>g.img),data.coverPhoto,data.sketchPhoto,data.sketchPhoto2,data.backPhoto,...(data.tributes||[]).map(t=>t.img)]);
     for(const f of folderOrder()){
       const r=fileRef(f.path); if(used.has(r)||hidden.has(r)) continue;
       let pos=-1; data.gallery.forEach((g,i)=>{if(sectionOf(g.img)===f.section)pos=i});
@@ -959,6 +963,7 @@ function shapeFor(p){
   if(p==="backPhoto") return {w:3.3,h:3.3,r:"50%"};
   if(p.startsWith("tributes.")) return {w:2.6,h:3.2,r:"0"};
   if(p==="sketchPhoto") return {w:2.6,h:3.2,r:"0"};
+  if(p==="sketchPhoto2") return {w:3.5,h:2.24,r:"0"};
   return {w:2.4,h:2.4,r:"0"};   // gallery polaroids are square
 }
 let adj=null; // {path, id, a}
@@ -1066,7 +1071,7 @@ $("#form").addEventListener("change",async e=>{
   renderForm();renderPreview();save();openAdjust(p);
 });
 /* ---- Photo picker: choose many photos, then keep/skip each and pick where it goes ---- */
-const PLACES=[["collage","Photo pages"],["coverPhoto","Front cover"],["sketchPhoto","Beside life sketch"],["backPhoto","Back cover"]];
+const PLACES=[["collage","Photo pages"],["coverPhoto","Front cover"],["sketchPhoto","Beside life sketch"],["sketchPhoto2","Life sketch, second page"],["backPhoto","Back cover"]];
 let picks=[];
 $("#multiIn").addEventListener("change",async e=>{
   const files=[...e.target.files];e.target.value="";if(!files.length)return;
@@ -1250,7 +1255,8 @@ function renderPreview(){
   const ln = `${ph(d.birthDate,"Sunrise")} &nbsp;&#10022;&nbsp; ${ph(d.deathDate,"Sunset")}`;
   P.push(flowPage("Life Sketch",`<h2 class="ol">${ph(d.sketchTitle,"Life Sketch")}</h2>
     <div class="center small" style="margin-bottom:12px">${nm}<br>${ln}</div>`,
-    [imgOr(d.sketchPhoto,"float-photo kwn","Photo"),...paraBlocks(d.lifeSketch,"Her life story: birthplace (district, parish), parents, school, faith and church, work, marriage, children, migration, what she loved and what she was known for","dropcap")],1));
+    [imgOr(d.sketchPhoto,"float-photo kwn","Photo"),...paraBlocks(d.lifeSketch,"Her life story: birthplace (district, parish), parents, school, faith and church, work, marriage, children, migration, what she loved and what she was known for","dropcap"),
+     ...(d.sketchPhoto2?[imgOr(d.sketchPhoto2,"float-photo wide p2top kwn","Photo")]:[])],1));
   // Family, with the family's poem or favorite quotes underneath
   const fam=d.family.map(g=>`<div class="fam-group"><b>${ph(g.grp,"Group")}</b>${nameList(g.names,"Names")}</div>`).join("");
   const poem = (d.poemTitle||d.poemText)?`<div class="boxed" style="margin-top:22px"><div class="ht center">${esc(d.poemTitle)}</div>
@@ -1346,11 +1352,16 @@ let flowSeq=0;
 function layoutFlow(first){
   const wrap=first.parentElement,nCols=+first.dataset.flow,id=wrap.dataset.flowId||(wrap.dataset.flowId="f"+(++flowSeq));
   const conts=()=>[...document.querySelectorAll(`#pages .page-wrap[data-cont="${id}"]`)];
-  const blocks=[first,...conts().map(w=>w.querySelector(".page"))].flatMap(pg=>[...pg.querySelectorAll(".col>*")]);
+  const all=[first,...conts().map(w=>w.querySelector(".page"))].flatMap(pg=>[...pg.querySelectorAll(".col>*")]);
+  const top2=all.find(b=>b.classList.contains("p2top")),rest=top2?all.filter(b=>b!==top2):all;   // a photo that opens the second sheet
   const newPage=after=>{const w=document.createElement("div");w.className="page-wrap";w.dataset.cont=id;w.dataset.label=wrap.dataset.label+" (continued)";
     w.innerHTML=`<div class="page-label"></div>`+shell(`<div class="cols c${nCols} ${first.dataset.cls||""}">${'<div class="col"></div>'.repeat(nCols)}</div>`);
     after.after(w);return w};
   const run=z=>{
+    const c=pass(z,rest,top2);if(!top2||top2.isConnected)return c;
+    const mid=rest.slice();mid.splice(Math.ceil(mid.length/2),0,top2);return pass(z,mid,null);   // story fits on one sheet: the photo sits mid-story
+  };
+  const pass=(z,blocks,top)=>{
     conts().forEach(w=>w.remove());
     let lastWrap=wrap,pg=first,cols=[...pg.querySelectorAll(".col")],ci=0,start=0,count=1;
     cols.forEach(c=>c.replaceChildren());fitBox(pg).style.zoom=z;
@@ -1358,7 +1369,7 @@ function layoutFlow(first){
       cols[ci].appendChild(blocks[i]);
       if(i>start&&inchBottom(pg,cols[ci])>SHEET_LIMIT){
         let sp=i;while(sp-1>start&&blocks[sp-1].classList.contains("kwn"))sp--;   // keep a heading or photo with what follows
-        if(++ci>=nCols){lastWrap=newPage(lastWrap);pg=lastWrap.querySelector(".page");fitBox(pg).style.zoom=z;cols=[...pg.querySelectorAll(".col")];ci=0;count++}
+        if(++ci>=nCols){lastWrap=newPage(lastWrap);pg=lastWrap.querySelector(".page");fitBox(pg).style.zoom=z;cols=[...pg.querySelectorAll(".col")];ci=0;count++;if(top&&count===2)cols[0].appendChild(top)}
         for(let k=sp;k<=i;k++)cols[ci].appendChild(blocks[k]);
         start=sp;
       }
@@ -1495,7 +1506,7 @@ function resetAll(){if(!confirm("This clears the program for the WHOLE family an
    open never reloads on its own. So the page checks now and then whether a newer version is published.
    If one is, it reloads by itself when nothing is waiting to be saved and nobody is typing;
    otherwise it shows an "Update now" button. BUILD changes with every published version. */
-const BUILD="2026-11-27-12";
+const BUILD="2026-11-27-13";
 let updateReady=false;
 async function getLatest(){try{await fetch(location.pathname,{cache:"reload"})}catch(e){}location.reload()}
 async function checkForUpdate(){
