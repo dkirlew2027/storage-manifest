@@ -183,6 +183,25 @@ body:is(.theme-garden,.theme-plum) .cover .pre{letter-spacing:5px;font-weight:60
 .dropcap::first-letter{float:left;font-size:46pt;line-height:.85;padding:4px 6px 0 0;color:var(--accent);font-weight:700}
 /* family */
 .two-col{columns:2;column-gap:.4in;white-space:nowrap}
+/* Family tree: the couple on top, one column for each child, their children and grandchildren hanging underneath */
+.ftree{margin:8px 0 4px}
+.ft-root{width:fit-content;max-width:90%;margin:0 auto;padding:6px 24px;border:1.5px solid var(--accent);background:color-mix(in srgb,var(--soft) 60%,transparent);font-weight:700;font-size:16pt;color:var(--deep);text-align:center;position:relative}
+.ft-root::after{content:"";position:absolute;left:50%;top:100%;height:16px;border-left:1.5px solid var(--accent)}
+.ft-kids{display:flex;justify-content:center;margin-top:15.5px}
+.ft-branch{flex:1 1 0;min-width:0;max-width:2.5in;position:relative;padding:14px 5px 0}
+.ft-branch::before{content:"";position:absolute;top:0;left:0;right:0;border-top:1.5px solid var(--accent)}
+.ft-branch:first-child::before{left:50%}
+.ft-branch:last-child::before{right:50%}
+.ft-branch:only-child::before{display:none}
+.ft-branch::after{content:"";position:absolute;top:0;left:50%;height:14px;border-left:1.5px solid var(--accent)}
+.ft-child{border:1px solid var(--accent);background:color-mix(in srgb,var(--paper) 70%,transparent);padding:5px 5px 4px;text-align:center;font-weight:700;font-size:12.5pt;line-height:1.15;text-wrap:balance}
+.ftree ul{list-style:none;margin:0 0 0 7px;padding:0}
+.ftree ul.ft-desc{margin-left:9%}
+.ftree li{position:relative;padding:6px 0 0 11px;line-height:1.15}
+.ftree li::before{content:"";position:absolute;left:0;top:0;width:8px;height:calc(6px + .62em);border-left:1px solid var(--accent);border-bottom:1px solid var(--accent)}
+.ftree li:not(:last-child)::after{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1px solid var(--accent)}
+.ft-g2{font-size:11.5pt;font-weight:600}
+.ft-g3{font-size:11pt;font-style:italic}
 .fam-group{break-inside:avoid;margin:0 0 10px}
 .fam-group b{display:block;color:var(--accent);text-transform:uppercase;letter-spacing:1.5px;font-size:10.5pt}
 .center{text-align:center}
@@ -441,6 +460,8 @@ const DEFAULTS = {
   lifeSketch:"",
   sketchPhoto:"",
   sketchPhoto2:"",         // optional wide photo at the top of the story's second page
+  orderTitle:"Order of Service", gravesideTitle:"At the Graveside", familyTitle:"Family", songsTitle:"Songs of Comfort", ackTitle:"Acknowledgement",   // page headings
+  familyTree:"",           // optional: one name per line, a dash for each generation below the top line
   familyIntro:"She leaves to cherish her memory:",
   family:[
     {grp:"Children", names:"Millicent\nDavid N. Kirlew\nMarjorie\nSharon"},
@@ -499,19 +520,20 @@ const SECTIONS = [
     ["funeralHome","Funeral home"],
     ["interment","Burial place (shown with the graveside order)","cemetery or family plot"],["intermentAddress","Burial location"]
   ]},
-  {title:"Order of Service", page:"one page", list:"order"},
-  {title:"Graveside / Committal", page:"Under the Order of Service", fields:[["graveIntro","Note above graveside order","",true]], list:"graveside"},
+  {title:"Order of Service", page:"one page", fields:[["orderTitle","Page heading","e.g. Order of Service, Order of Worship"]], list:"order"},
+  {title:"Graveside / Committal", page:"Under the Order of Service", fields:[["gravesideTitle","Heading","e.g. At the Graveside, Committal"],["graveIntro","Note above graveside order","",true]], list:"graveside"},
   {title:"Life Sketch (Obituary)", page:"Life Sketch", fields:[
     ["sketchTitle","Page heading","e.g. Life Sketch, Obituary, Reflections"],
     ["lifeSketch","Her story","Leave a blank line between paragraphs. Where she was born (district and parish), her parents, school, church, work, marriage, children, migration, what she was known for.",true,"tall"],
     ["sketchPhoto","Photo beside the story","",false,"img"],
     ["sketchPhoto2","Second photo (wide, top of the story's second page; optional)","",false,"img"]
   ]},
-  {title:"Family", page:"Family page", fields:[["familyIntro","Opening line","e.g. She leaves to cherish her memory / Left to mourn"]], list:"family",
-   after:[["predeceased","Predeceased by","optional, e.g. her husband, a son",true]]},
+  {title:"Family", page:"Family page", fields:[["familyTitle","Page heading","e.g. Family, Treasured Memories, Left to Cherish Her Memory"],["familyIntro","Opening line","e.g. She leaves to cherish her memory / Left to mourn"]], list:"family",
+   after:[["familyTree","Family tree (optional). One name per line: the couple on the top line, then one dash before each child, two dashes before a grandchild, three before a great-grandchild. When filled in, the tree prints in place of the children and grandchildren lists.","Evelyn & Wilford Kirlew\n- First child\n-- Their child (a grandchild)\n--- A great-grandchild\n- Second child\n-- Their child",true,"tall"],
+          ["predeceased","Predeceased by","optional, e.g. her husband, a son",true]]},
   {title:"Photo Gallery (polaroids)", page:"up to 3 pages", fields:[["galleryTitle","Gallery heading"],["galleryLayout","Polaroid style","",false,"select:line=Hanging on a string with clothespins|tape=Taped to the page|plain=Loose and tilted"]], list:"gallery"},
   {title:"Written Tributes", page:"share a page", fields:[["tributesTitle","Heading above the tributes"]], list:"tributes"},
-  {title:"Songs & Poem", page:"Song words print at the back", list:"hymns",
+  {title:"Songs & Poem", page:"Song words print at the back", fields:[["songsTitle","Heading for the song pages","e.g. Songs of Comfort, Hymns"]], list:"hymns",
    after:[["poemTitle","Poem or quotes title","optional, printed on the Family page"],["poemText","Poem or quotes text","Use an original family poem or one you have permission to print",true],["poemBy","Written by","optional"]]},
   {title:"Graveside Choruses", page:"Titles under the graveside order, words at the back", list:"choruses"},
   {title:"Pallbearers & Helpers", page:"Family page", fields:[
@@ -522,6 +544,7 @@ const SECTIONS = [
     ["ushers","Ushers","optional: leave empty to leave them out of the program",true]
   ], list:"helpers"},
   {title:"Back cover", page:"Last page", fields:[
+    ["ackTitle","Page heading","e.g. Acknowledgement, With Gratitude"],
     ["ackText","Acknowledgement","",true,"tall"],["ackFrom","Signed","e.g. The Brown Family"],
     ["repast","Repast / gathering after","e.g. All are invited to the family home in ... after interment",true],
     ["backVerse","Closing verse","",true],
@@ -558,6 +581,24 @@ const lines = t => (t||"").split("\n").map(s=>s.trim()).filter(Boolean);
 const imgOr = (v,cls,label) => src(v) ? `<div class="${cls} frame"><img src="${src(v)}" style="${adjStyle(v)}" alt=""></div>` : `<div class="${cls} photo-empty">[${esc(label)}]</div>`;
 // A cut-out photo on a plain black background is shown with the background cleared, so it blends into the page.
 const imgCut = (v,cls,label) => src(v) ? `<div class="${cls} frame"><img src="${cutout(src(v))}" style="${adjStyle(v)}" alt=""></div>` : imgOr(v,cls,label);
+const ttl = (v,def) => esc(String(v||"").trim()||def);   // a page heading the family can reword; blank falls back to the usual words
+// Family tree text: one person per line. The top line is the couple; each dash (or two spaces) in front of a name is one generation down.
+function parseTree(t){
+  const root={name:"",kids:[]},last=[root];
+  String(t||"").split("\n").forEach(raw=>{
+    const m=raw.replace(/\u2014/g,"--").replace(/\u2013/g,"-").match(/^([\s\-*>\u2022]*)(.*)$/),name=m[2].trim();if(!name)return;   // phones turn two dashes into one long dash
+    let d=(m[1].match(/[-*>\u2022]/g)||[]).length||Math.floor(m[1].replace(/\t/g,"  ").length/2);
+    if(!d&&!root.name&&!root.kids.length){root.name=name;return}
+    d=Math.min(Math.max(d,1),last.length);
+    const n={name,kids:[]};last[d-1].kids.push(n);last.length=d;last[d]=n;
+  });
+  return root;
+}
+function treeHTML(t){
+  const r=parseTree(t);if(!r.kids.length)return "";
+  const desc=(n,lvl)=>n.kids.length?`<ul${lvl?"":' class="ft-desc"'}>${n.kids.map(k=>`<li><span class="ft-g${lvl?3:2}">${esc(k.name)}</span>${desc(k,lvl+1)}</li>`).join("")}</ul>`:"";
+  return `<div class="ftree"><div class="ft-root">${esc(r.name||data.fullName||"")}</div><div class="ft-kids">${r.kids.map(c=>`<div class="ft-branch"><div class="ft-child">${esc(c.name)}</div>${desc(c,0)}</div>`).join("")}</div></div>`;
+}
 const firstName = () => (data.fullName||"").replace(/^(Mrs\.?|Miss|Ms\.?|Mother|Sister|Deaconess)\s+/i,"").split(" ")[0];
 
 /* ======================= Storage (IndexedDB, with fallback) ======================= */
@@ -1241,13 +1282,13 @@ function renderPreview(){
   </div>`,"cover-page"));
   // Order of service and the graveside order: clean lists on one page (song words are on the song pages at the back)
   const chor=(d.choruses||[]).filter(c=>(c.t||"").trim());
-  P.push(page("Order of Service",`<h2 class="ol">Order of Service</h2>${FL()}
+  P.push(page("Order of Service",`<h2 class="ol">${ttl(d.orderTitle,"Order of Service")}</h2>${FL()}
     <div class="officiants">
       <div><b>Officiating Minister</b>${ph(d.officiating,"Name")}</div>
       <div><b>Moderator</b>${ph(d.moderator,"Name")}</div>
     </div>
     <div class="oos">${orderRows(d.order)}</div>
-    <h2 class="sub ol">At the Graveside</h2>
+    <h2 class="sub ol">${ttl(d.gravesideTitle,"At the Graveside")}</h2>
     <p class="center gs-intro">${esc(d.graveIntro)} <b>${ph(d.interment,"Cemetery")}</b>, ${ph(d.intermentAddress,"Location")}</p>
     <div class="oos">${orderRows(d.graveside)}</div>
     ${chor.length?`<p class="chor-list"><b>Choruses</b>${chor.map(c=>`<span class="nb">${esc(c.t.trim())}</span>`).join(" <i>&#10022;</i> ")}</p>`:""}`));
@@ -1258,7 +1299,9 @@ function renderPreview(){
     [imgOr(d.sketchPhoto,"float-photo kwn","Photo"),...paraBlocks(d.lifeSketch,"Her life story: birthplace (district, parish), parents, school, faith and church, work, marriage, children, migration, what she loved and what she was known for","dropcap"),
      ...(d.sketchPhoto2?[imgOr(d.sketchPhoto2,"float-photo wide p2top kwn","Photo")]:[])],1));
   // Family, with the family's poem or favorite quotes underneath
-  const fam=d.family.map(g=>`<div class="fam-group"><b>${ph(g.grp,"Group")}</b>${nameList(g.names,"Names")}</div>`).join("");
+  // With a family tree, the tree stands in for the children / grandchildren lists; other groups (siblings, relatives) still print under it.
+  const tree=treeHTML(d.familyTree);
+  const fam=d.family.filter(g=>!(tree&&/child/i.test(g.grp||""))).map(g=>`<div class="fam-group"><b>${ph(g.grp,"Group")}</b>${nameList(g.names,"Names")}</div>`).join("");
   const poem = (d.poemTitle||d.poemText)?`<div class="boxed" style="margin-top:22px"><div class="ht center">${esc(d.poemTitle)}</div>
       <div class="poem">${String(d.poemText||"").trim().split("\n").map(l=>`<div>${esc(l.trim())||"&nbsp;"}</div>`).join("")}</div>${d.poemBy?`<div class="center small">${esc(d.poemBy)}</div>`:""}</div>`
      : `<div class="boxed center" style="margin-top:22px"><span class="ph">[Optional poem or favorite quotes]</span></div>`;
@@ -1272,9 +1315,9 @@ function renderPreview(){
     has(d.ushers)?bgroup("Ushers",d.ushers):"",
     ...(d.helpers||[]).filter(h=>has(h.names)).map(h=>bgroup((h.title||"").trim()||"Helpers",h.names))
   ].join("");
-  P.push(page("Family",`<h2 class="ol">Treasured Memories</h2>${FL()}
+  P.push(page("Family",`<h2 class="ol">${ttl(d.familyTitle,"Family")}</h2>${FL()}
     <p class="center" style="font-style:italic;margin-top:0">${ph(d.familyIntro,"Opening line")}</p>
-    <div class="two-col">${fam}</div>
+    ${tree?tree+(fam?`<div class="bearers" style="margin-top:14px">${fam}</div>`:""):`<div class="two-col">${fam}</div>`}
     ${d.predeceased?`<h3>Predeceased by</h3><p class="center" style="margin:0">${esc(d.predeceased).replace(/\n/g,"<br>")}</p>`:""}
     <div class="bearers">${bearers}</div>${poem}`));
   // Written tributes share a page, each under its own title
@@ -1300,11 +1343,11 @@ function renderPreview(){
   (d.hymns||[]).forEach(h=>sb.push(songBlock(h.t,h.s,h.b,"Song words")));
   withWords(d.graveside);
   (d.choruses||[]).filter(c=>c.b&&c.b.trim()).forEach(c=>sb.push(songBlock(c.t,"Graveside chorus",c.b)));
-  if(sb.length) P.push(flowPage("Songs",`<h2 class="ol">Songs of Comfort</h2>${FL()}`,sb,1,"songs"));
+  if(sb.length) P.push(flowPage("Songs",`<h2 class="ol">${ttl(d.songsTitle,"Songs of Comfort")}</h2>${FL()}`,sb,1,"songs"));
   // Back cover
   const ack=(d.ackText||"").replace("[Name]", d.fullName||"[Name]");
   P.push(page("Back cover",`<div class="back">
-    <h2 class="ol">Acknowledgement</h2>${FL()}
+    <h2 class="ol">${ttl(d.ackTitle,"Acknowledgement")}</h2>${FL()}
     <div class="ack">${paras(ack,"Thank-you message")}<p style="font-style:italic">${ph(d.ackFrom,"Signed")}</p></div>
     ${d.repast?`<div class="boxed"><b style="color:var(--accent);letter-spacing:1.5px;text-transform:uppercase;font-size:11pt">Repast</b><br>${esc(d.repast).replace(/\n/g,"<br>")}</div>`:`<div class="boxed"><span class="ph">[Repast details, optional]</span></div>`}
     ${imgCut(d.backPhoto,"bphoto","Back photo")}
@@ -1506,7 +1549,7 @@ function resetAll(){if(!confirm("This clears the program for the WHOLE family an
    open never reloads on its own. So the page checks now and then whether a newer version is published.
    If one is, it reloads by itself when nothing is waiting to be saved and nobody is typing;
    otherwise it shows an "Update now" button. BUILD changes with every published version. */
-const BUILD="2026-11-27-13";
+const BUILD="2026-11-27-14";
 let updateReady=false;
 async function getLatest(){try{await fetch(location.pathname,{cache:"reload"})}catch(e){}location.reload()}
 async function checkForUpdate(){
@@ -1542,6 +1585,9 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkForUp
   try{const h=await dbGetKey("folderHandle");
     if(h){FOLDER.handle=h;if((await h.queryPermission({mode:"readwrite"}))==="granted"){FOLDER.canWrite=true;await loadFromHandle(h)}else updateFolderBtn()}}catch(e){}
   synced=await dbGetKey("synced")||Object.fromEntries(KEYS.map(k=>[k,J(DEFAULTS[k])]));
+  // A field added in a newer version of this page has never been synced on this device. Treat it as unchanged,
+  // so the family copy's value is taken (before this, the blank default was sent up and wiped what was there).
+  KEYS.forEach(k=>{if(!(k in synced))synced[k]=J(DEFAULTS[k])});
   renderForm();renderPreview();setThemeClass(data.theme||"ivory");
   setStatus("Connecting to the family copy...");
   try{
