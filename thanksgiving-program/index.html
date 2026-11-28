@@ -869,6 +869,28 @@ function resortToFolderOrder(){
   data.gallery=[...folderOrder().filter(f=>!hidden.has(fileRef(f.path))).map(f=>({img:fileRef(f.path),cap:caps[fileRef(f.path)]||""})),...extra];
   renderForm();renderPreview();save();
 }
+// Mix the photo pages: every kind of photo (her alone, with one other person, groups) is spread evenly through
+// all the pages in a fresh random order, so no page is all of one kind. The new order is saved like any other
+// change, so every device and the printout show the same thing. The order from before the first mix can be brought back.
+let galleryUndo=null;
+function mixPhotos(){
+  if(data.gallery.length<3)return;
+  if(!galleryUndo)galleryUndo=data.gallery.map(g=>g.img);
+  const groups={};data.gallery.forEach(g=>{const k=sectionOf(g.img)||"other";(groups[k]=groups[k]||[]).push(g)});
+  const keyed=[];
+  for(const list of Object.values(groups)){
+    for(let i=list.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]]}   // shuffle within the kind
+    list.forEach((g,i)=>keyed.push([(i+Math.random())/list.length,g]));                                              // then space the kind out evenly
+  }
+  data.gallery=keyed.sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+  renderForm();renderPreview();save();
+}
+function undoMix(){
+  if(!galleryUndo)return;
+  const cur=new Map(data.gallery.map(g=>[g.img,g])),was=new Set(galleryUndo);
+  data.gallery=[...galleryUndo.filter(r=>cur.has(r)).map(r=>cur.get(r)),...data.gallery.filter(g=>!was.has(g.img))];   // photos added since the mix go at the end
+  galleryUndo=null;renderForm();renderPreview();save();
+}
 async function loadFromHandle(h){const items=[];await walk(h,[h.name],items);FOLDER.handle=h;await useItems(items)}
 function updateFolderBtn(){const b=$("#folderBtn");if(!b)return;b.textContent=FOLDER.active?"Refresh photos":(FOLDER.handle?"Reconnect OneDrive folder":"Use OneDrive photo folder")}
 async function folderButton(){
@@ -896,6 +918,8 @@ function folderBanner(){
     <b>Photos come from your OneDrive folder.</b> On the photo pages now: ${Object.entries(counts).map(([f,n])=>`${esc(f)} (${n})`).join(", ")||"none"}.<br>
     Use Adjust, captions, the arrows, Remove and Change below as usual. New files you put in the folders show up after <b>Refresh photos</b>.<br><br>
     <button class="btn small" onclick="event.preventDefault();folderButton()">Refresh photos</button>
+    <button class="btn small" onclick="event.preventDefault();mixPhotos()" title="Spread photos of her alone and group photos across all the photo pages, in a new random order. Press again for a different mix.">Mix up the order</button>
+    ${galleryUndo?`<button class="btn small" onclick="event.preventDefault();undoMix()">Undo mix</button>`:""}
     <button class="btn small" onclick="event.preventDefault();resortToFolderOrder()">Re-sort in folder order</button>
     <button class="btn small" onclick="event.preventDefault();stopFolder()">Stop using folder</button></div>`;
 }
@@ -1549,7 +1573,7 @@ function resetAll(){if(!confirm("This clears the program for the WHOLE family an
    open never reloads on its own. So the page checks now and then whether a newer version is published.
    If one is, it reloads by itself when nothing is waiting to be saved and nobody is typing;
    otherwise it shows an "Update now" button. BUILD changes with every published version. */
-const BUILD="2026-11-27-14";
+const BUILD="2026-11-27-15";
 let updateReady=false;
 async function getLatest(){try{await fetch(location.pathname,{cache:"reload"})}catch(e){}location.reload()}
 async function checkForUpdate(){
