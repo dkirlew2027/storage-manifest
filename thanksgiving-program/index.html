@@ -282,12 +282,15 @@ body.look-bold .page>.pfoot{position:absolute;left:0;right:0;bottom:.41in;text-a
 body:is(.edge-light,.edge-strong){--e1:color-mix(in srgb,var(--accent) 40%,#fff);--e3:color-mix(in srgb,var(--accent) 82%,#000);--e4:color-mix(in srgb,var(--accent) 60%,#fff);
   --eline:color-mix(in srgb,var(--accent) 50%,#000);--eshade:color-mix(in srgb,var(--deep) 60%,#000)}
 body.edge-light .page::before{inset:.27in;border:2.5px solid;border-color:var(--e1) var(--accent) var(--e3) var(--e4);opacity:1;
-  box-shadow:0 0 0 .6px color-mix(in srgb,var(--eline) 45%,transparent),inset 0 0 0 .6px color-mix(in srgb,var(--eline) 35%,transparent),3px 4px 10px color-mix(in srgb,var(--eshade) 22%,transparent),0 0 0 .3in color-mix(in srgb,var(--deep) 7%,transparent)}
+  box-shadow:0 0 0 .6px color-mix(in srgb,var(--eline) 45%,transparent),inset 0 0 0 .6px color-mix(in srgb,var(--eline) 35%,transparent),3px 4px 10px color-mix(in srgb,var(--eshade) 22%,transparent),0 0 0 2in color-mix(in srgb,var(--deep) 7%,transparent)}
 body.edge-light .page::after{inset:calc(.27in + 7px);opacity:.55}
 body.edge-strong .page::before{inset:.25in;border:5px solid;border-color:var(--e1) var(--accent) var(--e3) var(--e4);opacity:1;
-  box-shadow:0 0 0 .8px color-mix(in srgb,var(--eline) 55%,transparent),inset 0 0 0 .8px color-mix(in srgb,var(--eline) 45%,transparent),5px 6px 14px color-mix(in srgb,var(--eshade) 32%,transparent),0 0 0 .3in color-mix(in srgb,var(--deep) 13%,transparent)}
+  box-shadow:0 0 0 .8px color-mix(in srgb,var(--eline) 55%,transparent),inset 0 0 0 .8px color-mix(in srgb,var(--eline) 45%,transparent),5px 6px 14px color-mix(in srgb,var(--eshade) 32%,transparent),0 0 0 2in color-mix(in srgb,var(--deep) 13%,transparent)}
 body.edge-strong .page::after{inset:calc(.25in + 11px);opacity:.6}
 .pfoot i{font-style:normal;padding:0 6px}
+/* Page number: a small figure at the foot of every inside page, level with the footer line. */
+body:not(.no-pno) .page>.pno{position:absolute;right:.7in;bottom:.41in;font-size:9.5pt;font-weight:600;letter-spacing:1px;line-height:1.35;color:color-mix(in srgb,var(--accent) 80%,var(--deep))}
+body.no-pno .pno{display:none}
 .mobile-tabs{display:none}
 
 @media (max-width:900px){
@@ -310,9 +313,23 @@ body.edge-strong .page::after{inset:calc(.25in + 11px);opacity:.6}
   .preview{padding:0;overflow:visible;display:block!important}
   .pages{gap:0;display:block;zoom:1!important}
   .page{box-shadow:none;break-after:page;page-break-after:always;margin:0;height:11in;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .ph{background:none!important;border:none!important}
+  .ph{background:none!important;border:none!important;visibility:hidden}
+  /* Print set-up (size, bleed, crop marks). The sheet keeps its design; it is scaled to the chosen size, the background, margin and
+     corner flowers run past the cut line into the bleed, and the crop marks sit outside it. The numbers come from applyPrint(). */
+  body.pset .page-wrap{width:var(--pmw);height:var(--pmh);padding:var(--pslug);overflow:hidden;break-after:page;page-break-after:always}
+  body.pset .page{zoom:var(--ps);width:calc(8.5in + 2*var(--pb));height:calc(11in + 2*var(--pb) + 2*var(--pband))!important;min-height:0!important;
+    border:solid transparent;border-width:calc(var(--pb) + var(--pband)) var(--pb);background-origin:border-box!important;
+    overflow:clip;overflow-clip-margin:border-box;break-after:auto;page-break-after:auto}
+  body.pset .flora.tr{top:calc(0in - max(.12in,var(--pb)) - var(--pband));right:calc(0in - max(.12in,var(--pb)))}
+  body.pset .flora.bl{bottom:calc(0in - max(.12in,var(--pb)) - var(--pband));left:calc(0in - max(.12in,var(--pb)))}
+  body.pmarks .page-wrap::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:5;--k:linear-gradient(#000,#000);--t:calc(.5in - .25px);--o:.07in;--l:.25in;
+    background:var(--k) left var(--t) top var(--o)/.5px var(--l) no-repeat,var(--k) right var(--t) top var(--o)/.5px var(--l) no-repeat,
+      var(--k) left var(--t) bottom var(--o)/.5px var(--l) no-repeat,var(--k) right var(--t) bottom var(--o)/.5px var(--l) no-repeat,
+      var(--k) left var(--o) top var(--t)/var(--l) .5px no-repeat,var(--k) left var(--o) bottom var(--t)/var(--l) .5px no-repeat,
+      var(--k) right var(--o) top var(--t)/var(--l) .5px no-repeat,var(--k) right var(--o) bottom var(--t)/var(--l) .5px no-repeat}
 }
 </style>
+<style id="printSetup"></style>
 </head>
 <body class="theme-ivory view-edit">
 <div class="mobile-tabs">
@@ -367,7 +384,14 @@ body.edge-strong .page::after{inset:calc(.25in + 11px);opacity:.6}
         <select class="btn" id="washSel" onchange="data.bgWash=this.value;renderPreview();save()">
           <option value="soft">Soft (best for printing)</option><option value="rich">Rich color</option><option value="plain">Plain white</option>
         </select></label><br><br>
-      <label style="font-size:13px"><input type="checkbox" id="hidePh" onchange="document.body.classList.toggle('hide-ph',this.checked)"> Hide unfilled placeholders (for a clean print)</label><br><br>
+      <label style="font-size:13px"><input type="checkbox" id="hidePh" onchange="document.body.classList.toggle('hide-ph',this.checked)"> Hide unfilled placeholders in the preview (they never print)</label><br><br>
+      <label style="font-size:13px"><input type="checkbox" id="pnoChk" checked onchange="data.pageNums=this.checked?'on':'off';renderPreview();save()"> Page numbers on the inside pages</label><br><br>
+      <label style="font-size:13px">Print size (this device only):
+        <select class="btn" id="psizeSel" onchange="setPrint()">
+          <option value="letter">Letter, 8.5 x 11 in</option><option value="half">Half letter, 5.5 x 8.5 in</option>
+        </select></label><br><br>
+      <label style="font-size:13px"><input type="checkbox" id="pbleedChk" onchange="setPrint()"> Add bleed and crop marks (for a print shop)</label>
+      <div id="printNote" style="font-size:12px;color:#6b7280;margin-top:4px"></div><br>
       <button class="btn danger small" onclick="resetAll()">Start over (clears everything)</button>
     </div>
   </aside>
@@ -495,6 +519,7 @@ const DEFAULTS = {
   bgWash:"soft",
   look:"classic",          // "bold" turns on the Bold look (title bands, footer line, painted hibiscus corners)
   edge:"flat",             // page edge: "flat", "light" (light bevel) or "strong" (strong bevel)
+  pageNums:"on",           // small page number on the inside pages: "on" or "off"
   qrLink:"", qrCaption:""
 };
 
@@ -1263,7 +1288,7 @@ function footerHTML(){
   const yr=t=>(String(t||"").match(/\b(?:1[89]|20)\d\d\b/)||[""])[0],a=yr(data.birthDate),b=yr(data.deathDate);
   return `<div class="pfoot">In loving memory of ${esc(data.fullName.trim())}${a&&b?` <i>&#10022;</i> ${a} &ndash; ${b}`:""}</div>`;
 }
-const shell=(inner,cls="",attrs="")=>`<div class="page ${cls}" ${attrs}><div class="flora tr">${flora()}</div><div class="flora bl">${flora()}</div><div class="fit">${inner}</div>${/cover-page|back-page/.test(cls)?"":footerHTML()}</div>`;
+const shell=(inner,cls="",attrs="")=>`<div class="page ${cls}" ${attrs}><div class="flora tr">${flora()}</div><div class="flora bl">${flora()}</div><div class="fit">${inner}</div>${/cover-page|back-page/.test(cls)?"":footerHTML()+`<div class="pno"></div>`}</div>`;
 function page(label,inner,cls="",attrs=""){label=label.replace(/^Page \d+ · /,"");return `<div class="page-wrap" data-label="${esc(label)}"><div class="page-label">Page ${++pageNo} · ${esc(label)}</div>${shell(inner,cls,attrs)}</div>`}
 // A QR code for a web address, as a small picture (empty if there is no address).
 function qrSVG(text){
@@ -1291,6 +1316,7 @@ function renderPreview(){
   document.body.classList.toggle("look-bold",bold());const ls=document.getElementById("lookSel");if(ls)ls.value=bold()?"bold":"classic";
   const eg=edgeOf();document.body.classList.toggle("edge-light",eg==="light");document.body.classList.toggle("edge-strong",eg==="strong");const es=document.getElementById("edgeSel");if(es)es.value=eg;
   const ws=document.getElementById("washSel");if(ws&&ws.value!==w)ws.value=w;
+  document.body.classList.toggle("no-pno",data.pageNums==="off");const pn=document.getElementById("pnoChk");if(pn)pn.checked=data.pageNums!=="off";
   const d=data, nm=ph(d.fullName,"Her full name");
   const P=[];pageNo=0;
   // Cover
@@ -1451,10 +1477,12 @@ function layoutFlow(first){
 }
 function layoutPages(){
   if(!$("#pages").firstElementChild||!$(".preview").clientWidth) return;   // nothing to measure while the preview is hidden (phone, "Fill in details" tab)
+  const ps=document.body.classList.contains("pset");document.body.classList.remove("pset");   // measure the plain sheet, never the print set-up
   fitLines();
   document.querySelectorAll("#pages .page").forEach(pg=>{ if(pg.dataset.flow) layoutFlow(pg); else if(!pg.parentElement.dataset.cont) fitOnePage(pg) });
-  document.querySelectorAll("#pages .page-wrap").forEach((w,i)=>{w.querySelector(".page-label").textContent=`Page ${i+1} · ${w.dataset.label||""}`});
+  document.querySelectorAll("#pages .page-wrap").forEach((w,i)=>{w.querySelector(".page-label").textContent=`Page ${i+1} · ${w.dataset.label||""}`;const n=w.querySelector(".pno");if(n)n.textContent=i+1});
   snapPages();
+  if(ps) document.body.classList.add("pset");
 }
 // The floral themes fade the cover photo out at its edges. A fade done by the browser at print time
 // (a CSS mask) comes out broken in the PDF viewers on iPhones, which show only strips of the photo.
@@ -1546,6 +1574,26 @@ function setThemeClass(t){document.body.className=document.body.className.replac
 function setTheme(t){data.theme=t;setThemeClass(t);renderPreview();save()}
 function setLook(v){data.look=v==="bold"?"bold":"classic";renderPreview();save()}
 function setEdge(v){data.edge=/^(light|strong)$/.test(v)?v:"flat";renderPreview();save()}
+/* Print set-up, kept on this device only: the paper size, and bleed with crop marks for a print shop.
+   Letter with no bleed is the plain print. Anything else turns on the "pset" rules in the print styles. */
+function applyPrint(){
+  let size="letter",bleed=false;
+  try{const o=JSON.parse(localStorage.getItem("tpPrint")||"{}");size=o.size==="half"?"half":"letter";bleed=!!o.bleed}catch(e){}
+  const W=size==="half"?5.5:8.5,H=size==="half"?8.5:11,k=W/8.5;      // cut size in inches, and the scale of the sheet
+  const B=bleed?.125:0,M=bleed?.375:0,mw=W+2*(B+M),mh=H+2*(B+M);     // bleed, room for the crop marks, paper size of the file
+  const on=size!=="letter"||bleed;
+  document.body.classList.toggle("pset",on);document.body.classList.toggle("pmarks",bleed);
+  document.getElementById("printSetup").textContent=on?`@media print{@page{size:${mw}in ${mh}in;margin:0}}
+body{--ps:${k};--pb:${B/k}in;--pband:${(H/k-11)/2}in;--pslug:${M}in;--pmw:${mw}in;--pmh:${mh}in}`:"";
+  const a=document.getElementById("psizeSel"),b=document.getElementById("pbleedChk"),n=document.getElementById("printNote");
+  if(a)a.value=size;if(b)b.checked=bleed;
+  if(n)n.textContent=!on?"":`The PDF will be ${mw} x ${mh} in`+(bleed?`: the ${W} x ${H} in page, 1/8 in of bleed on every side, and crop marks.`:".")+" The preview on screen does not change. Use Chrome on a computer for this.";
+}
+function setPrint(){
+  try{localStorage.setItem("tpPrint",JSON.stringify({size:document.getElementById("psizeSel").value,bleed:document.getElementById("pbleedChk").checked}))}catch(e){}
+  applyPrint();
+}
+applyPrint();
 function setView(v){document.body.classList.toggle("view-edit",v==="edit");document.body.classList.toggle("view-preview",v==="preview");
   $("#tabEdit").classList.toggle("on",v==="edit");$("#tabPrev").classList.toggle("on",v==="preview");if(v==="preview"){fitPreview();layoutPages()}window.scrollTo(0,0)}
 async function exportData(){
@@ -1573,7 +1621,7 @@ function resetAll(){if(!confirm("This clears the program for the WHOLE family an
    open never reloads on its own. So the page checks now and then whether a newer version is published.
    If one is, it reloads by itself when nothing is waiting to be saved and nobody is typing;
    otherwise it shows an "Update now" button. BUILD changes with every published version. */
-const BUILD="2026-11-27-15";
+const BUILD="2026-11-27-16";
 let updateReady=false;
 async function getLatest(){try{await fetch(location.pathname,{cache:"reload"})}catch(e){}location.reload()}
 async function checkForUpdate(){
